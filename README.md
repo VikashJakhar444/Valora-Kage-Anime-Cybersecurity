@@ -12,3 +12,4 @@ An anime-style, story-driven interactive cybersecurity academy built with **HTML
 
 ## Run Locally
 Open hook.html in any modern browser (no build step required).
+
