@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 5: Defensive Security - Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C9A961;
+            --secondary: #1a1a1a;
+            --defense-steel: #4a5a6a;
+            --defense-blue: #1e3a5f;
+            --text: #E8E8E8;
+            --glass: rgba(10, 10, 10, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0e15;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Background Effects --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0e15 0%, #1e3a5f 50%, #2a3a4a 100%);
+        }
+
+        /* Fortress wall texture */
+        .fortress-wall {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                repeating-linear-gradient(0deg, transparent 0px, rgba(74, 90, 106, 0.03) 100px, transparent 101px),
+                repeating-linear-gradient(90deg, transparent 0px, rgba(74, 90, 106, 0.03) 100px, transparent 101px);
+            animation: wallShift 40s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes wallShift {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 100px 100px;
+            }
+        }
+
+        /* Snow particles */
+        .snow-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 1rem;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                top: -10px;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                top: 100vh;
+                opacity: 0;
+            }
+        }
+
+        /* Defense grid hologram */
+        .defense-grid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 2px solid rgba(74, 90, 106, 0.2);
+            animation: gridRotate 30s linear infinite;
+        }
+
+        @keyframes gridRotate {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* Laser security lines */
+        .laser-line {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(0deg, transparent, rgba(30, 58, 95, 0.3), transparent);
+            animation: laserMove 4s ease-in-out infinite;
+        }
+
+        .laser-line:nth-child(1) {
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .laser-line:nth-child(2) {
+            left: 50%;
+            animation-delay: 1s;
+        }
+
+        .laser-line:nth-child(3) {
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        @keyframes laserMove {
+
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scaleY(0.9);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scaleY(1);
+            }
+        }
+
+        /* Electric sparks */
+        .spark {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #4a9eff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #4a9eff;
+            animation: sparkFlash 3s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkFlash {
+
+            0%,
+            90%,
+            100% {
+                opacity: 0;
+            }
+
+            93%,
+            96% {
+                opacity: 1;
+            }
+        }
+
+        /* --- Layout --- */
+        .theory-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .theory-header {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-bottom: 2px solid rgba(201, 169, 97, 0.3);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .module-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(74, 158, 255, 0.6), 0 2px 10px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .module-subtitle {
+            font-size: 1.1rem;
+            color: #C9A961;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .module-quote {
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+            color: rgba(201, 169, 97, 0.9);
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 2px solid #C9A961;
+            color: #C9A961;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: rgba(201, 169, 97, 0.2);
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.4);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        /* Main Layout */
+        .theory-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Navigation */
+        .theory-nav {
+            background: var(--glass);
+            border-right: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+            overflow-y: auto;
+            border-radius: 0 10px 10px 0;
+            height: calc(100vh - 250px);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .nav-title {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover {
+            border-color: rgba(201, 169, 97, 0.4);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            border-color: var(--primary);
+            background: rgba(201, 169, 97, 0.1);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.1);
+        }
+
+        .nav-item-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-item-text {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Content Area */
+        .theory-content {
+            padding: 0 2rem 2rem 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .theory-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            margin-bottom: 4rem;
+        }
+
+        .theory-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Concept Box */
+        .concept-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .concept-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .concept-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .concept-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(232, 232, 232, 0.9);
+        }
+
+        /* Defense Layer Cards */
+        .defense-layers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .layer-card {
+            background: rgba(30, 58, 95, 0.15);
+            border: 1px solid rgba(74, 158, 255, 0.3);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .layer-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #4a9eff, transparent);
+        }
+
+        .layer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(74, 158, 255, 0.2);
+            border-color: rgba(74, 158, 255, 0.6);
+        }
+
+        .layer-number {
+            font-size: 3rem;
+            color: rgba(74, 158, 255, 0.3);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .layer-title {
+            color: #4a9eff;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .layer-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .layer-list li {
+            color: #ddd;
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .layer-list li::before {
+            content: '🛡️';
+            position: absolute;
+            left: 0;
+        }
+
+        /* Shadow Insight */
+        .shadow-insight {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            border-top: 1px solid rgba(201, 169, 97, 0.3);
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .insight-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(201, 169, 97, 0.3);
+        }
+
+        /* IR Steps */
+        .ir-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .ir-step {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .ir-step-number {
+            font-size: 2rem;
+            color: #C9A961;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .ir-step-title {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ir-step-desc {
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Mark as Learned Button */
+        .mark-learned-btn {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .mark-learned-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.4);
+        }
+
+        /* Immersion Block */
+        .immersion-block {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(74, 158, 255, 0.1) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border: 2px solid rgba(74, 158, 255, 0.3);
+        }
+
+        .immersion-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: #C9A961;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .lab-button {
+            padding: 1.5rem 3rem;
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.2) 0%, rgba(201, 169, 97, 0.05) 100%);
+            border: 3px solid #C9A961;
+            color: #C9A961;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.3);
+            animation: labButtonGlow 2s ease-in-out infinite;
+            text-decoration: none;
+        }
+
+        @keyframes labButtonGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(201, 169, 97, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(201, 169, 97, 0.6);
+            }
+        }
+
+        .lab-button:hover {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.3) 0%, rgba(201, 169, 97, 0.1) 100%);
+            transform: scale(1.05);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Layers -->
+    <div class="background-container">
+        <div class="fortress-wall"></div>
+        <div class="defense-grid"></div>
+        <div class="laser-line"></div>
+        <div class="laser-line"></div>
+        <div class="laser-line"></div>
+        <div class="snow-container" id="snowContainer"></div>
+        <div class="spark" style="top: 20%; left: 30%;"></div>
+        <div class="spark" style="top: 60%; left: 70%; animation-delay: 1s;"></div>
+        <div class="spark" style="top: 40%; left: 50%; animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="theory-container">
+        <!-- Header -->
+        <header class="theory-header">
+            <div class="header-content">
+                <h1 class="module-title">DEFENSIVE SECURITY</h1>
+                <p class="module-subtitle">Module 5 – Fortress Defense Protocol</p>
+                <p class="module-quote">"The true warrior builds walls of wisdom, not fear."</p>
+                <a href="cyber_training_dashboard.html?module=5" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="theory-layout">
+            <!-- Left Navigation -->
+            <nav class="theory-nav">
+                <div class="nav-title">Defense Doctrine</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="section1">
+                        <span class="nav-item-number">1️⃣</span>
+                        <span class="nav-item-text">Defensive Mindset</span>
+                    </li>
+                    <li class="nav-item" data-section="section2">
+                        <span class="nav-item-number">2️⃣</span>
+                        <span class="nav-item-text">Defense Layers</span>
+                    </li>
+                    <li class="nav-item" data-section="section3">
+                        <span class="nav-item-number">3️⃣</span>
+                        <span class="nav-item-text">System Hardening</span>
+                    </li>
+                    <li class="nav-item" data-section="section4">
+                        <span class="nav-item-number">4️⃣</span>
+                        <span class="nav-item-text">Detection Techniques</span>
+                    </li>
+                    <li class="nav-item" data-section="section5">
+                        <span class="nav-item-number">5️⃣</span>
+                        <span class="nav-item-text">Incident Response</span>
+                    </li>
+                    <li class="nav-item" data-section="section6">
+                        <span class="nav-item-number">6️⃣</span>
+                        <span class="nav-item-text">Countermeasures</span>
+                    </li>
+                    <li class="nav-item" data-section="section7">
+                        <span class="nav-item-number">7️⃣</span>
+                        <span class="nav-item-text">Red vs Blue Team</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="theory-content">
+
+                <!-- Section 1: Defensive Mindset -->
+                <section class="theory-section visible" id="section1">
+                    <h2 class="section-title">Defensive Mindset</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">The Warrior's Mindset</h3>
+                        <p class="concept-text">
+                            A defender's thinking is fundamentally different from an attacker's approach:
+                        </p>
+                        <ul style="margin-top: 1rem; margin-left: 2rem; line-height: 2; color: #ddd;">
+                            <li><strong>Attacker</strong> looks for weaknesses</li>
+                            <li><strong>Defender</strong> looks for patterns, logs, traces, and anomalies</li>
+                            <li>Defense is <strong>continuous</strong>, not a one-time setup</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Shadow Warrior does not block attacks… he predicts them."</p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Core Principles</h3>
+                        <p class="concept-text">
+                            <strong>1. Assume Breach</strong> - Always prepare for the worst<br>
+                            <strong>2. Defense in Depth</strong> - Never rely on a single layer<br>
+                            <strong>3. Continuous Monitoring</strong> - Vigilance never sleeps<br>
+                            <strong>4. Rapid Response</strong> - Speed determines damage
+                        </p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="1">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 2: Defense Layers -->
+                <section class="theory-section" id="section2">
+                    <h2 class="section-title">Defense Layers</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Cyber Samurai Shield System</h3>
+                        <p class="concept-text">
+                            Defense is never a single step — it's a <strong>Layered Shield</strong>. Each layer adds
+                            blockage, confusion, and slowdown for the attacker.
+                        </p>
+                    </div>
+
+                    <div class="defense-layers">
+                        <div class="layer-card">
+                            <div class="layer-number">1</div>
+                            <div class="layer-title">Perimeter Defense</div>
+                            <ul class="layer-list">
+                                <li>Firewalls</li>
+                                <li>Security Groups</li>
+                                <li>Edge Filtering</li>
+                            </ul>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-number">2</div>
+                            <div class="layer-title">Internal Defense</div>
+                            <ul class="layer-list">
+                                <li>Network Segmentation</li>
+                                <li>Zero Trust Architecture</li>
+                                <li>Internal Firewalls</li>
+                            </ul>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-number">3</div>
+                            <div class="layer-title">Host-Based Defense</div>
+                            <ul class="layer-list">
+                                <li>Antivirus / EDR</li>
+                                <li>Patching & Updates</li>
+                                <li>Host Firewall</li>
+                            </ul>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-number">4</div>
+                            <div class="layer-title">Application Defense</div>
+                            <ul class="layer-list">
+                                <li>WAF (Web App Firewall)</li>
+                                <li>Input Validation</li>
+                                <li>Secure Coding</li>
+                            </ul>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-number">5</div>
+                            <div class="layer-title">Monitoring Defense</div>
+                            <ul class="layer-list">
+                                <li>Log Collection</li>
+                                <li>SIEM Systems</li>
+                                <li>Real-time Alerting</li>
+                            </ul>
+                        </div>
+
+                        <div class="layer-card">
+                            <div class="layer-number">6</div>
+                            <div class="layer-title">Response Defense</div>
+                            <ul class="layer-list">
+                                <li>Incident Response Plans</li>
+                                <li>Forensic Procedures</li>
+                                <li>Recovery Protocols</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Each layer is a test. Each test makes the enemy weaker."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="2">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 3: System Hardening -->
+                <section class="theory-section" id="section3">
+                    <h2 class="section-title">System Hardening</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Making Systems Iron-Clad</h3>
+                        <p class="concept-text">
+                            <strong>Hardening</strong> means reducing the attack surface — making your system smaller,
+                            tougher, and less vulnerable.
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Hardening Checklist</h3>
+                        <ul style="margin-left: 2rem; line-height: 2; color: #ddd;">
+                            <li>✅ Remove unnecessary services</li>
+                            <li>✅ Change default passwords</li>
+                            <li>✅ Apply security patches regularly</li>
+                            <li>✅ Disable unused ports</li>
+                            <li>✅ Implement principle of least privilege</li>
+                            <li>✅ Use strong encryption</li>
+                            <li>✅ Enable security logging</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"A locked door confuses the enemy.<br>A sealed door denies him."</p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Real-World Example</h3>
+                        <p class="concept-text">
+                            Before hardening: SSH on default port 22, root login enabled, no firewall<br>
+                            After hardening: SSH on custom port, key-only auth, firewall rules, fail2ban active
+                        </p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="3">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 4: Detection Techniques -->
+                <section class="theory-section" id="section4">
+                    <h2 class="section-title">Detection Techniques</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">How to Detect Attacks</h3>
+                        <p class="concept-text">
+                            Detection is the art of seeing the invisible. Every attacker leaves traces.
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Detection Methods</h3>
+                        <p class="concept-text">
+                            <strong>1. Log Monitoring</strong> - Track all system activities<br>
+                            <strong>2. SIEM Alerts</strong> - Automated correlation of security events<br>
+                            <strong>3. Traffic Analysis</strong> - Monitor network patterns<br>
+                            <strong>4. Anomaly Detection</strong> - Identify unusual behavior<br>
+                            <strong>5. Honeypots</strong> - Deploy bait systems to trap attackers
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Detection Examples</h3>
+                        <ul style="margin-left: 2rem; line-height: 2; color: #ddd;">
+                            <li>🚨 Unusual login from Russia at 3AM → <strong>Suspicious</strong></li>
+                            <li>🚨 1000 requests in 1 second → <strong>DDoS Attack</strong></li>
+                            <li>🚨 SQL injection pattern in logs → <strong>Web Attack</strong></li>
+                            <li>🚨 Unauthorized file access → <strong>Privilege Escalation</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The warrior who sees the shadow knows where the enemy stands."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="4">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 5: Incident Response -->
+                <section class="theory-section" id="section5">
+                    <h2 class="section-title">Incident Response (IR)</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">What Happens After an Attack?</h3>
+                        <p class="concept-text">
+                            Incident Response is the process of handling a security breach. <strong>Damage ko reversible
+                                banane ka kaam IR karta hai.</strong>
+                        </p>
+                    </div>
+
+                    <div class="ir-steps">
+                        <div class="ir-step">
+                            <div class="ir-step-number">1</div>
+                            <div class="ir-step-title">Preparation</div>
+                            <div class="ir-step-desc">Build IR plan, train team, set up tools</div>
+                        </div>
+
+                        <div class="ir-step">
+                            <div class="ir-step-number">2</div>
+                            <div class="ir-step-title">Identification</div>
+                            <div class="ir-step-desc">Detect and confirm the incident</div>
+                        </div>
+
+                        <div class="ir-step">
+                            <div class="ir-step-number">3</div>
+                            <div class="ir-step-title">Containment</div>
+                            <div class="ir-step-desc">Isolate affected systems</div>
+                        </div>
+
+                        <div class="ir-step">
+                            <div class="ir-step-number">4</div>
+                            <div class="ir-step-title">Eradication</div>
+                            <div class="ir-step-desc">Remove the threat completely</div>
+                        </div>
+
+                        <div class="ir-step">
+                            <div class="ir-step-number">5</div>
+                            <div class="ir-step-title">Recovery</div>
+                            <div class="ir-step-desc">Restore systems to normal</div>
+                        </div>
+
+                        <div class="ir-step">
+                            <div class="ir-step-number">6</div>
+                            <div class="ir-step-title">Lessons Learned</div>
+                            <div class="ir-step-desc">Document and improve defenses</div>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"A warrior learns more from defeat than victory."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="5">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 6: Countermeasures -->
+                <section class="theory-section" id="section6">
+                    <h2 class="section-title">Countermeasures</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Active Defenses</h3>
+                        <p class="concept-text">
+                            Countermeasures are the <strong>weapons</strong> in your defensive arsenal. This is where
+                            the module feels powerful.
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Countermeasure Toolkit</h3>
+                        <p class="concept-text">
+                            <strong>1. Rate Limiting</strong> - Slow down brute force attacks<br>
+                            <strong>2. Captchas</strong> - Verify human users<br>
+                            <strong>3. WAF Rules</strong> - Block malicious web traffic<br>
+                            <strong>4. IP Blocklists</strong> - Ban known bad actors<br>
+                            <strong>5. Endpoint Isolation</strong> - Quarantine infected machines<br>
+                            <strong>6. Honeytoken Traps</strong> - Catch intruders red-handed<br>
+                            <strong>7. Threat Intel Feeds</strong> - Stay updated on new threats
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Samurai Example</h3>
+                        <p class="concept-text">
+                            Attacker submits malicious payload →<br>
+                            Honeypot detects the pattern →<br>
+                            System logs attacker's IP →<br>
+                            <strong>Auto-ban initiated</strong> 🛡️
+                        </p>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The best defense is the one the enemy never sees."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="6">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 7: Red vs Blue Team -->
+                <section class="theory-section" id="section7">
+                    <h2 class="section-title">Red vs Blue Team Mindset</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">The Two Forces</h3>
+                        <p class="concept-text">
+                            <strong>Red Team</strong> = Attackers (offensive security)<br>
+                            <strong>Blue Team</strong> = Defenders (defensive security)<br>
+                            <strong>Purple Team</strong> = Collaboration between both to build indestructible systems
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Red Team Tactics</h3>
+                        <ul style="margin-left: 2rem; line-height: 2; color: #ddd;">
+                            <li>Find vulnerabilities</li>
+                            <li>Exploit weaknesses</li>
+                            <li>Penetration testing</li>
+                            <li>Social engineering</li>
+                        </ul>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Blue Team Tactics</h3>
+                        <ul style="margin-left: 2rem; line-height: 2; color: #ddd;">
+                            <li>Monitor and detect</li>
+                            <li>Incident response</li>
+                            <li>Security hardening</li>
+                            <li>Log analysis & forensics</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"This module prepares you for Blue Team mastery."</p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">The Purple Team Philosophy</h3>
+                        <p class="concept-text">
+                            When Red and Blue teams work together, they create <strong>Purple Team</strong> — a unified
+                            force that builds truly indestructible systems through continuous testing and improvement.
+                        </p>
+                    </div>
+
+                    <!-- Immersion Block -->
+                    <div class="immersion-block">
+                        <p class="immersion-text">
+                            "You have learned the way of the fortress.<br>
+                            Now enter the lab and defend what matters."
+                        </p>
+                        <a href="lab-defense.html" class="lab-button">
+                            <i class="fas fa-shield-alt"></i> ENTER DEFENSE LAB
+                        </a>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="7">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.theory-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetSection = item.getAttribute('data-section');
+
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                sections.forEach(section => section.classList.remove('visible'));
+                document.getElementById(targetSection).classList.add('visible');
+            });
+        });
+
+        // Mark as Learned
+        const learnedButtons = document.querySelectorAll('.mark-learned-btn');
+
+        learnedButtons.forEach(btn => {
+            const sectionId = btn.getAttribute('data-section');
+            const storageKey = `module5_section${sectionId}_learned`;
+
+            if (localStorage.getItem(storageKey) === 'true') {
+                btn.innerHTML = '<i class="fas fa-check-double"></i> Completed';
+                btn.style.background = 'var(--primary)';
+                btn.style.color = '#000';
+            }
+
+            btn.addEventListener('click', () => {
+                localStorage.setItem(storageKey, 'true');
+                btn.innerHTML = '<i class="fas fa-check-double"></i> Completed';
+                btn.style.background = 'var(--primary)';
+                btn.style.color = '#000';
+            });
+        });
+
+        // Snowfall effect
+        function createSnowflake() {
+            const snowflake = document.createElement('div');
+            snowflake.classList.add('snowflake');
+            snowflake.textContent = '❄';
+            snowflake.style.left = Math.random() * 100 + '%';
+            snowflake.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            snowflake.style.animationDelay = Math.random() * 5 + 's';
+
+            document.getElementById('snowContainer').appendChild(snowflake);
+
+            setTimeout(() => snowflake.remove(), 20000);
+        }
+
+        // Create 20 snowflakes
+        for (let i = 0; i < 20; i++) {
+            setTimeout(createSnowflake, i * 500);
+        }
+
+        setInterval(createSnowflake, 1000);
+    </script>
+</body>
+
+</html>

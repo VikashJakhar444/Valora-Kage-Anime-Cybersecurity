@@ -1,0 +1,173 @@
+/* Character Container */
+#character-overlay {
+    position: fixed;
+    bottom: 0;
+    right: 2rem;
+    width: 400px;
+    height: 500px;
+    pointer-events: none;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    font-family: 'Rajdhani', sans-serif;
+}
+
+/* Character Image - Anime Style with Enter/Exit Animation */
+.character-visual {
+    width: 280px;
+    height: 350px;
+    position: relative;
+    filter: drop-shadow(0 0 20px rgba(201, 169, 97, 0.4));
+    animation: charFloat 4s ease-in-out infinite;
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: transparent;
+    background-image: url('../images/cyber_sensei.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    /* Hidden by default - slides in from right */
+    opacity: 0;
+    transform: translateX(100px);
+}
+
+/* Character visible state - slides in */
+.character-visual.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Glow effect when speaking */
+.character-visual.active {
+    filter: drop-shadow(0 0 30px rgba(201, 169, 97, 0.6));
+}
+
+/* Hide CSS art elements (not needed with image) */
+.char-body,
+.char-head,
+.char-hood-rim,
+.char-eyes {
+    display: none;
+}
+
+/* Dialogue Box */
+.dialogue-box {
+    position: absolute;
+    bottom: 120px;
+    right: 300px;
+    width: 320px;
+    background: rgba(10, 10, 10, 0.95);
+    border: 2px solid #C9A961;
+    padding: 1.5rem;
+    border-radius: 8px;
+    color: #E8E8E8;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(201, 169, 97, 0.2);
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+}
+
+.dialogue-box.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Dialogue box pointer */
+.dialogue-box::after {
+    content: '';
+    position: absolute;
+    bottom: 30px;
+    right: -12px;
+    width: 24px;
+    height: 24px;
+    background: rgba(10, 10, 10, 0.95);
+    border-right: 2px solid #C9A961;
+    border-bottom: 2px solid #C9A961;
+    transform: rotate(-45deg);
+}
+
+.dialogue-header {
+    font-size: 0.85rem;
+    color: #C9A961;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+.dialogue-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    min-height: 3em;
+    color: #E8E8E8;
+}
+
+.cursor {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #C9A961;
+    margin-left: 3px;
+    animation: blink 1s step-end infinite;
+}
+
+/* Animations */
+@keyframes charFloat {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+    #character-overlay {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: auto;
+        align-items: center;
+    }
+
+    .character-visual {
+        width: 180px;
+        height: 220px;
+        margin-right: -80px;
+    }
+
+    .dialogue-box {
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        bottom: 240px;
+        width: 90%;
+        max-width: 320px;
+    }
+
+    .dialogue-box.visible {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .dialogue-box::after {
+        display: none;
+    }
+}

@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Path - Valora Kage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+JP:wght@300;400&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a0a;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* Background - Darker with Focused Lighting + Zoom Effect */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('images/pathpagebackground.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.9);
+            animation: slowZoom 25s ease-in-out infinite alternate;
+        }
+
+        @keyframes slowZoom {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Dark overlay - separate layer to avoid affecting children */
+        .background-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Focused center lighting */
+        .background-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse 60% 50% at center, transparent 0%, rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 0.85) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Subtle Animated Mist */
+        .fog-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .fog {
+            position: absolute;
+            width: 300%;
+            height: 120%;
+            opacity: 0.08;
+            will-change: transform;
+        }
+
+        .fog-1 {
+            top: -10%;
+            left: -100%;
+            background: radial-gradient(ellipse 800px 400px at 20% 50%, rgba(255, 255, 255, 0.25), transparent);
+            filter: blur(80px);
+            animation: fogMove1 120s ease-in-out infinite;
+        }
+
+        .fog-2 {
+            top: 10%;
+            left: -120%;
+            background: radial-gradient(ellipse 900px 450px at 30% 60%, rgba(255, 255, 255, 0.2), transparent);
+            filter: blur(90px);
+            animation: fogMove2 140s ease-in-out infinite;
+            animation-delay: -15s;
+        }
+
+        .fog-3 {
+            top: 30%;
+            left: -80%;
+            background: radial-gradient(ellipse 750px 380px at 40% 50%, rgba(255, 255, 255, 0.18), transparent);
+            filter: blur(85px);
+            animation: fogMove3 160s ease-in-out infinite;
+            animation-delay: -25s;
+        }
+
+        @keyframes fogMove1 {
+
+            0%,
+            100% {
+                transform: translateX(0) translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateX(30%) translateY(3%) scale(0.95);
+            }
+        }
+
+        @keyframes fogMove2 {
+
+            0%,
+            100% {
+                transform: translateX(0) translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateX(40%) translateY(-4%) scale(0.92);
+            }
+        }
+
+        @keyframes fogMove3 {
+
+            0%,
+            100% {
+                transform: translateX(0) translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateX(35%) translateY(2%) scale(1.02);
+            }
+        }
+
+        /* Particles - Optimized */
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            background: rgba(255, 255, 255, 0.5);
+            animation: particleFloat linear infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-20vh) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        .particle.small {
+            width: 2px;
+            height: 2px;
+        }
+
+        .particle.medium {
+            width: 4px;
+            height: 4px;
+        }
+
+        .particle.large {
+            width: 6px;
+            height: 6px;
+        }
+
+        /* Path Page Content */
+        .path-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            height: 100vh;
+            text-align: center;
+            color: #ffffff;
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+            padding-top: 12vh;
+        }
+
+        .path-main-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 4.5vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 0 20px rgba(255, 255, 255, 0.2), 2px 2px 4px rgba(0, 0, 0, 0.8);
+            animation: fadeInDown 1.5s ease-out;
+        }
+
+        .path-main-desc {
+            font-size: clamp(0.95rem, 2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.75);
+            letter-spacing: 0.1em;
+            margin-bottom: 2.5rem;
+            text-shadow: 0 0 3px rgba(255, 255, 255, 0.2);
+            animation: fadeIn 2s ease-out;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .path-card {
+            background: rgba(10, 10, 15, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 2rem 1.5rem;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            animation: cardFadeIn 1s ease-out backwards;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .path-card:nth-child(1) {
+            animation-delay: 0.5s;
+        }
+
+        .path-card:nth-child(2) {
+            animation-delay: 0.7s;
+        }
+
+        .path-card:nth-child(3) {
+            animation-delay: 0.9s;
+        }
+
+        .path-card:hover {
+            transform: translateY(-10px) scale(1.01);
+            background: rgba(20, 20, 25, 0.65);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 255, 255, 0.1);
+            opacity: 1;
+        }
+
+        /* Tech Corners Effect */
+        .path-card::before,
+        .path-card::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .path-card::before {
+            top: -1px;
+            left: -1px;
+            border-top: 2px solid rgba(255, 255, 255, 0.5);
+            border-left: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .path-card::after {
+            bottom: -1px;
+            right: -1px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            border-right: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .path-card:hover::before,
+        .path-card:hover::after {
+            width: 100%;
+            height: 100%;
+            opacity: 1;
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* SVG Icons */
+        .card-icon-wrapper {
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card-icon-svg {
+            width: 48px;
+            height: 48px;
+            color: rgba(255, 255, 255, 0.9);
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.4));
+            transition: all 0.4s ease;
+        }
+
+        .path-card:hover .card-icon-svg {
+            color: #fff;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.12em;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            min-height: 65px;
+        }
+
+        .card-button {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.05);
+        }
+
+        .path-card:hover .card-button {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Hover Text Micro-interaction */
+        .hover-text {
+            font-size: 0.8rem;
+            color: rgba(180, 130, 255, 0.9);
+            margin-bottom: 1rem;
+            font-style: italic;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+            height: 0;
+            overflow: hidden;
+            letter-spacing: 0.05em;
+            text-shadow: 0 0 5px rgba(100, 200, 255, 0.4);
+        }
+
+        .path-card:hover .hover-text {
+            opacity: 1;
+            transform: translateY(0);
+            height: 20px;
+            margin-bottom: 1.5rem;
+        }
+
+        .path-card:hover .card-desc {
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .cards-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .path-card {
+                width: 90%;
+                max-width: 350px;
+            }
+
+            .path-content {
+                height: auto;
+                min-height: 100vh;
+                padding-top: 80px;
+            }
+
+            .fog-3 {
+                display: none;
+            }
+        }
+
+        /* Page Transition - Anime Style Entrance */
+        body {
+            animation: pageFadeIn 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Back Button */
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            z-index: 100;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .back-button:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        /* Loader */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            z-index: 20000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loader-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Anime-style Shuriken Loader */
+        .spinner {
+            position: relative;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.3em;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            animation: textPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes spinReverse {
+            to {
+                transform: translate(-50%, -50%) rotate(-360deg);
+            }
+        }
+
+        @keyframes spinPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes textPulse {
+
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-container">
+        <div class="fog-overlay">
+            <div class="fog fog-1"></div>
+            <div class="fog fog-2"></div>
+            <div class="fog fog-3"></div>
+        </div>
+        <div class="particles-container" id="particlesContainer"></div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loader-overlay" id="pageLoader">
+        <div class="spinner"></div>
+        <div class="loading-text">LOADING</div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="hook.html" class="back-button" aria-label="Return to Entrance">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+        RETURN
+    </a>
+
+    <div class="path-content">
+        <h1 class="path-main-title">CHOOSE YOUR PATH, WARRIOR</h1>
+        <p class="path-main-desc">Your decision shapes your evolution.</p>
+
+        <div class="cards-container">
+            <div class="path-card">
+                <div class="card-icon-wrapper">
+                    <!-- Shield SVG -->
+                    <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L3 7V12C3 17.52 6.84 22.74 12 24C17.16 22.74 21 17.52 21 12V7L12 2Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M12 6L12 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M8 10L12 14L16 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h2 class="card-title">CYBER TRAINING</h2>
+                <p class="card-desc">Enter the core of cyber security. Learn attacks, defense, simulations and
+                    real-world tactics from beginner to advanced.</p>
+                <div class="hover-text">Only the disciplined survive this path..</div>
+                <a href="cyber_initiation_hall.html" class="card-button" id="cyberQuestBtn"
+                    aria-label="Begin Cyber Training Quest">BEGIN CYBER QUEST</a>
+            </div>
+
+            <div class="path-card">
+                <div class="card-icon-wrapper">
+                    <!-- Scroll/Book SVG -->
+                    <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="1.5"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6.5 2H20V22H6.5A2.5 2.5 0 0 1 4 19.5V4.5A2.5 2.5 0 0 1 6.5 2Z" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M12 6H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M12 10H16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M8 2V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <h2 class="card-title">LEARNING REALM</h2>
+                <p class="card-desc">A complete knowledge library. From coding basics to advanced mastery, structured
+                    like levels in a game.</p>
+                <div class="hover-text">Only the disciplined survive this path..</div>
+                <a href="learning.html" class="card-button" aria-label="Enter Learning Realm">ENTER REALM</a>
+            </div>
+
+            <div class="path-card">
+                <div class="card-icon-wrapper">
+                    <!-- Gears/Tools SVG -->
+                    <svg class="card-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <h2 class="card-title">TOOL FORGE</h2>
+                <p class="card-desc">Access powerful cyber tools, utilities, generators and resources — all in one
+                    command center.</p>
+                <div class="hover-text">Only the disciplined survive this path..</div>
+                <a href="tools.html" class="card-button" aria-label="Open Tool Forge">OPEN FORGE</a>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        let particleInterval;
+        const particleTimeouts = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initPathParticles();
+            initPathAudio();
+            initCardInteractions();
+
+            // Click sound for cyber quest button
+            const cyberBtn = document.getElementById('cyberQuestBtn');
+            if (cyberBtn) {
+                cyberBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Play click sound via parent soundManager
+                    if (window.parent && window.parent.soundManager) {
+                        window.parent.soundManager.playSFX('card_click');
+                    }
+                    setTimeout(() => {
+                        window.location.href = 'cyber_initiation_hall.html';
+                    }, 300);
+                });
+            }
+
+            // Loader Logic
+            const loader = document.getElementById('pageLoader');
+            if (loader) {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                }, 500);
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            cleanupParticles();
+        });
+
+        function initCardInteractions() {
+            const cards = document.querySelectorAll('.path-card');
+            // Hover sound removed as per user request
+
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    // Hover sound removed as per user request
+                });
+            });
+        }
+
+        function initPathAudio() {
+            // Access parent soundManager for dual-layer audio
+            if (window.parent && window.parent.soundManager) {
+                const sm = window.parent.soundManager;
+
+                // Set current page
+                sm.setCurrentPage('path');
+
+                // Lower primary BGM to 20% (smooth fade)
+                sm.fadePrimaryToLow(1500);
+
+                // Start ambient wind layer at 70% (fade in over 2 seconds)
+                sm.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+
+                console.log('🛤️ Path page loaded - dual-layer BGM active');
+            } else {
+                console.warn('Parent soundManager not available');
+            }
+            // Character Dialogue
+            if (window.parent && window.parent.characterManager) {
+                setTimeout(() => {
+                    window.parent.characterManager.reset();
+                    setTimeout(() => {
+                        window.parent.characterManager.speak("Two paths diverge. One leads to power, the other to wisdom. Choose carefully.", 40);
+                    }, 500);
+                }, 1500);
+            }
+        }
+
+        function cleanupParticles() {
+            if (particleInterval) {
+                clearInterval(particleInterval);
+                particleInterval = null;
+            }
+            particleTimeouts.forEach(timeout => clearTimeout(timeout));
+            particleTimeouts.length = 0;
+        }
+
+        function initPathParticles() {
+            const container = document.getElementById('particlesContainer');
+            if (!container) return;
+
+            particleInterval = setInterval(() => createParticle(container), 2000);
+
+            for (let i = 0; i < 8; i++) {
+                const timeout = setTimeout(() => createParticle(container), i * 300);
+                particleTimeouts.push(timeout);
+            }
+        }
+
+        function createParticle(container) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle', ['small', 'medium', 'large'][Math.floor(Math.random() * 3)]);
+            particle.style.left = (Math.random() * 100) + '%';
+            particle.style.setProperty('--drift', ((Math.random() - 0.5) * 200) + 'px');
+            const duration = 12 + Math.random() * 18;
+            particle.style.animationDuration = duration + 's';
+            particle.style.animationDelay = (Math.random() * 2) + 's';
+            particle.style.opacity = 0.3;
+            container.appendChild(particle);
+
+            const timeout = setTimeout(() => particle.remove(), (duration + 2) * 1000);
+            particleTimeouts.push(timeout);
+        }
+    </script>
+</body>
+
+</html>

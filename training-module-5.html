@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Module 5 - Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00bfff;
+            /* Deep Steel Blue */
+            --secondary: #0a0a0a;
+            --text: #E8E8E8;
+            --glass: rgba(10, 10, 10, 0.85);
+            --void: #000000;
+            --success: #00ff00;
+            --error: #ff3333;
+            --laser: rgba(0, 191, 255, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .layer::-webkit-scrollbar {
+            display: none;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            background: var(--void);
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Background Layers --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(0, 5, 10, 0.7), rgba(0, 2, 5, 0.85)),
+                url('images/training_module_1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -10;
+            opacity: 0;
+            animation: backgroundFadeIn 1s ease-out 0.3s forwards, slowZoom 25s ease-in-out infinite alternate;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -9;
+            transition: background 0.5s ease;
+        }
+
+        /* Snowfall / Fog Layer */
+        .fog-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 191, 255, 0.05) 50%, transparent 100%);
+            z-index: -8;
+            opacity: 0.3;
+            filter: blur(2px);
+            animation: fogMove 60s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Laser Beams - ENHANCED */
+        .laser-beam {
+            position: fixed;
+            width: 2px;
+            height: 100%;
+            background: var(--laser);
+            box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+            opacity: 0.6;
+            z-index: -5;
+            animation: laserScan 8s ease-in-out infinite;
+        }
+
+        .laser-beam:nth-child(1) {
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .laser-beam:nth-child(2) {
+            left: 80%;
+            animation-delay: 4s;
+        }
+
+        @keyframes laserScan {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: translateX(0);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: translateX(20px);
+            }
+        }
+
+        /* Snowfall Particles - NEW */
+        .snowflake {
+            position: fixed;
+            color: rgba(0, 191, 255, 0.6);
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px rgba(0, 191, 255, 0.8);
+            z-index: -7;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes snowfall {
+            0% {
+                top: -10%;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 110%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes backgroundFadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slowZoom {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes fogMove {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* --- Main App Container --- */
+        #app-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            position: relative;
+        }
+
+
+        /* --- Layers --- */
+        .layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            padding-bottom: 120px;
+            overflow-y: auto;
+            box-sizing: border-box;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .layer::-webkit-scrollbar {
+            display: none;
+        }
+
+        .layer.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* --- Cinematic Layer --- */
+        .cinematic-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 4rem);
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(0, 191, 255, 0.8);
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease;
+            text-align: center;
+        }
+
+        .cinematic-title.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .gold-sweep {
+            position: absolute;
+            height: 2px;
+            background: var(--primary);
+            width: 0;
+            box-shadow: 0 0 10px var(--primary);
+            transition: width 0.8s ease-out;
+        }
+
+        /* --- Content Layer (Teaching) --- */
+        .specter-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+            background-image: url('images/cyber_sensei.png');
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 2rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .dialogue-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 191, 255, 0.4);
+            padding: 2rem;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 800px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .dialogue-text {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            line-height: 1.6;
+            color: #fff;
+            text-align: center;
+        }
+
+        .teaching-cards {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .teach-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 250px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .teach-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .teach-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-family: 'Cinzel', serif;
+        }
+
+        /* --- Interaction Layer (Quiz) --- */
+        .quiz-container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .quiz-question {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .quiz-btn {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            padding-left: 2rem;
+        }
+
+        .quiz-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .quiz-btn.correct {
+            background: rgba(0, 255, 0, 0.2);
+            border-color: var(--success);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .quiz-btn.wrong {
+            background: rgba(255, 51, 51, 0.2);
+            border-color: var(--error);
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* --- Summary Layer --- */
+        .summary-panel {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--primary);
+            padding: 3rem;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .summary-panel.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .summary-list {
+            list-style: none;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .summary-list li {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .summary-list li::before {
+            content: '✓';
+            color: var(--primary);
+            margin-right: 1rem;
+            font-weight: bold;
+        }
+
+        /* --- UI Layer (Continue Button) --- */
+        #ui-layer {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .btn-continue {
+            padding: 1rem 3rem;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            pointer-events: auto;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.5);
+        }
+
+        .btn-continue.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn-continue:hover {
+            background: #0099cc;
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.8);
+        }
+
+        /* --- Console (Topic 8) --- */
+        .console-wrapper {
+            width: 90%;
+            max-width: 800px;
+            height: 400px;
+            background: rgba(10, 0, 0, 0.95);
+            border: 1px solid var(--primary);
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            color: var(--primary);
+            overflow-y: auto;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.3);
+        }
+
+        .console-btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .console-btn {
+            padding: 0.8rem 1.5rem;
+            background: #001a1a;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .console-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .console-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-container"></div>
+    <div class="background-overlay"></div>
+    <div class="fog-layer"></div>
+    <div class="laser-beam"></div>
+    <div class="laser-beam"></div>
+
+    <!-- Main App Container -->
+    <div id="app-container">
+
+        <!-- 1. Cinematic Layer (Intros) -->
+        <div id="cinematic-layer" class="layer">
+            <div class="gold-sweep" id="title-sweep"></div>
+            <h1 class="cinematic-title" id="topic-title">TOPIC TITLE</h1>
+        </div>
+
+        <!-- 2. Content Layer (Teaching) -->
+        <div id="content-layer" class="layer">
+            <div class="specter-avatar"></div>
+            <div class="dialogue-box">
+                <p class="dialogue-text" id="specter-text">
+                    <!-- Typed text goes here -->
+                </p>
+            </div>
+
+            <div class="teaching-cards" id="teaching-cards-container">
+                <!-- Cards injected by JS -->
+            </div>
+        </div>
+
+        <!-- 3. Interaction Layer (Quiz or Console) -->
+        <div id="interaction-layer" class="layer">
+            <!-- Quiz UI -->
+            <div id="quiz-ui" class="quiz-container">
+                <h2 class="quiz-question" id="quiz-question">Question Text?</h2>
+                <div class="quiz-options" id="quiz-options">
+                    <!-- Buttons injected by JS -->
+                </div>
+            </div>
+
+            <!-- Console UI (Hidden by default, shown for Topic 8) -->
+            <div id="console-ui" style="display: none; flex-direction: column; align-items: center;">
+                <div class="console-wrapper" id="console-output">
+                    > FORTRESS MONITORING ACTIVE...<br>
+                </div>
+                <div class="console-btn-group" id="console-controls">
+                    <!-- Buttons injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Summary Layer -->
+        <div id="summary-layer" class="layer">
+            <div class="summary-panel">
+                <h2 style="color: var(--primary); font-family: 'Cinzel', serif; margin-bottom: 1rem;">TOPIC COMPLETE
+                </h2>
+                <ul class="summary-list" id="summary-list">
+                    <!-- Dynamic Summary Items -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. UI Layer (Buttons) -->
+        <div id="ui-layer">
+            <button class="btn-continue" id="btn-continue" onclick="lessonEngine.nextScene()">CONTINUE</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Create snowfall particles
+        function createSnowflakes() {
+            const snowflakeCount = 30;
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = '❄';
+                snowflake.style.left = Math.random() * 100 + '%';
+                const duration = (Math.random() * 10 + 15) + 's';
+                const delay = Math.random() * 5 + 's';
+                const size = (Math.random() * 0.5 + 0.5) + 'em';
+                snowflake.style.fontSize = size;
+                snowflake.style.animation = `snowfall ${duration} linear infinite`;
+                snowflake.style.animationDelay = delay;
+                document.body.appendChild(snowflake);
+            }
+        }
+
+        // Initialize snowflakes on page load
+        window.addEventListener('DOMContentLoaded', createSnowflakes);
+    </script>
+    <script src="js/lesson-engine-module-5.js"></script>
+</body>
+
+</html>

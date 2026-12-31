@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valora Kage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+JP:wght@300;400&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+
+        /* Iframe Container */
+        #content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        #content-frame.visible {
+            opacity: 1;
+        }
+
+        /* Enter Overlay */
+        .enter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a0a1a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .enter-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .enter-content {
+            text-align: center;
+        }
+
+        .enter-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: #ffffff;
+            margin: 0 0 1rem 0;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.5), 0 0 40px rgba(138, 43, 226, 0.3);
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .enter-subtitle {
+            font-family: 'Noto Serif JP', serif;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0 0 3rem 0;
+            animation: fadeIn 1.5s ease-out 0.3s backwards;
+        }
+
+        .enter-button {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: rgba(138, 43, 226, 0.2);
+            border: 2px solid rgba(138, 43, 226, 0.6);
+            padding: 1.2rem 3rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+            animation: pulse 2s ease-in-out infinite, fadeIn 1.5s ease-out 0.6s backwards;
+        }
+
+        .enter-button:hover {
+            background: rgba(138, 43, 226, 0.4);
+            border-color: rgba(138, 43, 226, 0.9);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.6);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(138, 43, 226, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(138, 43, 226, 0.6);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Enter Overlay -->
+    <div id="enter-overlay" class="enter-overlay">
+        <div class="enter-content">
+            <h1 class="enter-title">VALORA KAGE</h1>
+            <p class="enter-subtitle">影の道 - Path of Shadows</p>
+            <button id="enter-btn" class="enter-button" aria-label="Click to enter Valora Kage">
+                <span>CLICK TO ENTER</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Content Iframe -->
+    <iframe id="content-frame" title="Valora Kage Content"></iframe>
+
+    <!-- Sound System -->
+    <script src="js/soundManager.js"></script>
+    <script src="js/audioControl.js"></script>
+
+    <!-- Character System -->
+    <link rel="stylesheet" href="css/character.css">
+    <script src="js/characterManager.js"></script>
+
+    <script>
+        const enterBtn = document.getElementById('enter-btn');
+        const enterOverlay = document.getElementById('enter-overlay');
+        const contentFrame = document.getElementById('content-frame');
+
+        enterBtn.addEventListener('click', enterSite);
+
+        function enterSite() {
+            try {
+                // Initialize and start primary BGM (permanent music)
+                if (window.soundManager) {
+                    window.soundManager.setCurrentPage('cyber');
+                    window.soundManager.playPrimaryBGM('music/firstpageaudio.mp3', 0.3);
+
+                    // Start wind ambient sound
+                    window.soundManager.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+
+                    // Preload sound effects
+                    window.soundManager.preloadSFX({
+
+                        'page_flip': 'music/page_flip.mp3',
+                        'section_unlock': 'music/section_unlock.mp3',
+                        'success': 'music/section_unlock.mp3',
+                        'ui_click': 'music/digital_unlock_sfx.mp3',
+                        'sword_slash': 'music/sword-swipe.mp3',
+                        'card_click': 'music/metallic_thump.mp3',
+                        'heartbeat': 'music/deep_heartbeat.mp3'
+                    });
+                }
+
+                // Initialize Character System
+                if (window.characterManager) {
+                    window.characterManager.init();
+                    setTimeout(() => {
+                        window.characterManager.speak("Wake up, initiate. The network awaits.", 50);
+                    }, 2000);
+                }
+
+                // Hide overlay
+                enterOverlay.classList.add('hidden');
+
+                // Load and show iframe
+                contentFrame.src = 'hook.html';
+                contentFrame.classList.add('visible');
+            } catch (error) {
+                console.error('Error entering site:', error);
+            }
+        }
+
+        // Listen for messages from iframe (optional)
+        window.addEventListener('message', (event) => {
+            console.log('Message from iframe:', event.data);
+        });
+
+        console.log('%c🎌 VALORA KAGE - PRODUCTION MODE 🎌', 'font-size: 24px; font-weight: bold; color: #fff;');
+    </script>
+</body>
+
+</html>

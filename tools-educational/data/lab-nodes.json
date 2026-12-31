@@ -1,0 +1,212 @@
+{
+  "allowedRanges": [
+    {
+      "network": "10.10.0.0/24",
+      "name": "Lab Network A",
+      "description": "Primary reconnaissance training network"
+    },
+    {
+      "network": "10.10.1.0/24",
+      "name": "Lab Network B",
+      "description": "Vulnerability assessment practice pool"
+    },
+    {
+      "network": "10.10.2.0/24",
+      "name": "Lab Network C",
+      "description": "Exploitation training environment"
+    },
+    {
+      "network": "172.16.100.0/24",
+      "name": "Isolated Practice Pool",
+      "description": "Isolated defensive security lab"
+    }
+  ],
+  "nodes": {
+    "10.10.0.8": {
+      "ip": "10.10.0.8",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "Recon Training Node",
+      "os": "Ubuntu 20.04 LTS",
+      "hostname": "dojo-recon-08.valora.local",
+      "reverseDns": "dojo-recon-08",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "22, 80, 443",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Recon",
+      "advisory": "Contains benign vulnerable service for Module 2 lab",
+      "cve": null
+    },
+    "10.10.0.15": {
+      "ip": "10.10.0.15",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "Web Application Server",
+      "os": "CentOS 7",
+      "hostname": "dojo-webapp-15.valora.local",
+      "reverseDns": "dojo-webapp-15",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "80, 443, 3306",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Web Security",
+      "advisory": "This node intentionally contains CVE-2021-44228 (Log4Shell) for training",
+      "cve": "CVE-2021-44228"
+    },
+    "10.10.1.20": {
+      "ip": "10.10.1.20",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "Vulnerable FTP Server",
+      "os": "Debian 9",
+      "hostname": "dojo-ftp-20.valora.local",
+      "reverseDns": "dojo-ftp-20",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "21, 22",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Network Services",
+      "advisory": "Anonymous FTP enabled for reconnaissance practice",
+      "cve": null
+    },
+    "10.10.1.50": {
+      "ip": "10.10.1.50",
+      "type": "Private Lab Node",
+      "allocation": "Dynamic",
+      "status": "Online",
+      "role": "Database Server",
+      "os": "Ubuntu 18.04 LTS",
+      "hostname": "dojo-db-50.valora.local",
+      "reverseDns": "dojo-db-50",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "3306, 5432",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Database Security",
+      "advisory": "Weak credentials configured for SQL injection practice",
+      "cve": null
+    },
+    "10.10.2.10": {
+      "ip": "10.10.2.10",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "Exploitation Target",
+      "os": "Windows Server 2012 R2",
+      "hostname": "dojo-exploit-10.valora.local",
+      "reverseDns": "dojo-exploit-10",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "135, 139, 445, 3389",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Exploitation",
+      "advisory": "This node intentionally contains CVE-2017-0144 (EternalBlue) for training",
+      "cve": "CVE-2017-0144"
+    },
+    "10.10.2.25": {
+      "ip": "10.10.2.25",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Offline",
+      "role": "Retired Training Node",
+      "os": "Ubuntu 16.04 LTS",
+      "hostname": "dojo-retired-25.valora.local",
+      "reverseDns": "dojo-retired-25",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "None",
+      "publicAccess": "BLOCKED",
+      "intent": "Archived",
+      "advisory": "Node decommissioned - used for offline analysis training",
+      "cve": null
+    },
+    "172.16.100.5": {
+      "ip": "172.16.100.5",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "Defensive Security Node",
+      "os": "Ubuntu 22.04 LTS",
+      "hostname": "dojo-defense-05.valora.local",
+      "reverseDns": "dojo-defense-05",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "22, 80, 443",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Blue Team",
+      "advisory": "Hardened system for defensive security practice",
+      "cve": null
+    },
+    "172.16.100.50": {
+      "ip": "172.16.100.50",
+      "type": "Private Lab Node",
+      "allocation": "Static",
+      "status": "Online",
+      "role": "SIEM / Monitoring Node",
+      "os": "CentOS 8",
+      "hostname": "dojo-siem-50.valora.local",
+      "reverseDns": "dojo-siem-50",
+      "asn": "Valora-Lab-AS100",
+      "isp": "Valora Internal Lab",
+      "region": "Valora Training Campus",
+      "geoNote": "Simulated/approximate — for lab use only",
+      "openPorts": "514, 9200, 5601",
+      "publicAccess": "BLOCKED",
+      "intent": "Training / Detection",
+      "advisory": "ELK stack configured for log analysis training",
+      "cve": null
+    }
+  },
+  "presets": [
+    {
+      "name": "Recon Training Node (10.10.0.8)",
+      "ip": "10.10.0.8"
+    },
+    {
+      "name": "Web App Server (10.10.0.15)",
+      "ip": "10.10.0.15"
+    },
+    {
+      "name": "FTP Server (10.10.1.20)",
+      "ip": "10.10.1.20"
+    },
+    {
+      "name": "Database Server (10.10.1.50)",
+      "ip": "10.10.1.50"
+    },
+    {
+      "name": "Exploitation Target (10.10.2.10)",
+      "ip": "10.10.2.10"
+    },
+    {
+      "name": "Retired Node (10.10.2.25)",
+      "ip": "10.10.2.25"
+    },
+    {
+      "name": "Defense Node (172.16.100.5)",
+      "ip": "172.16.100.5"
+    },
+    {
+      "name": "SIEM Node (172.16.100.50)",
+      "ip": "172.16.100.50"
+    }
+  ]
+}

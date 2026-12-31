@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: Exploitation Tactics - Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C9A961;
+            --secondary: #1a1a1a;
+            --exploit-red: #ff3366;
+            --exploit-blue: #0a1628;
+            --text: #E8E8E8;
+            --glass: rgba(10, 10, 10, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Background Effects --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #000814 0%, #001d3d 50%, #1a0a0f 100%);
+        }
+
+        /* Spider-web mesh */
+        .web-mesh {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255, 51, 102, 0.03) 50px, rgba(255, 51, 102, 0.03) 51px),
+                repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(255, 51, 102, 0.03) 50px, rgba(255, 51, 102, 0.03) 51px);
+            animation: meshMove 20s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes meshMove {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        /* HTTP packet streams */
+        .packet-stream {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .packet {
+            position: absolute;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.4), transparent);
+            animation: packetMove 8s linear infinite;
+            opacity: 0.2;
+        }
+
+        .packet:nth-child(1) {
+            top: 20%;
+            animation-delay: 0s;
+        }
+
+        .packet:nth-child(2) {
+            top: 40%;
+            animation-delay: 2s;
+        }
+
+        .packet:nth-child(3) {
+            top: 60%;
+            animation-delay: 4s;
+        }
+
+        .packet:nth-child(4) {
+            top: 80%;
+            animation-delay: 6s;
+        }
+
+        @keyframes packetMove {
+            0% {
+                left: -100px;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* Glitch flicker */
+        .glitch-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 51, 102, 0.02);
+            animation: glitchFlicker 5s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes glitchFlicker {
+
+            0%,
+            90%,
+            100% {
+                opacity: 0;
+            }
+
+            91%,
+            92% {
+                opacity: 1;
+                transform: translateX(2px);
+            }
+
+            93%,
+            94% {
+                opacity: 0.5;
+                transform: translateX(-2px);
+            }
+
+            95% {
+                opacity: 0;
+            }
+        }
+
+        /* --- Layout --- */
+        .theory-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .theory-header {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-bottom: 2px solid rgba(201, 169, 97, 0.3);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .module-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 51, 102, 0.6), 0 2px 10px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .module-subtitle {
+            font-size: 1.1rem;
+            color: #C9A961;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .module-quote {
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+            color: rgba(201, 169, 97, 0.9);
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 2px solid #C9A961;
+            color: #C9A961;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: rgba(201, 169, 97, 0.2);
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.4);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        /* Main Layout */
+                .theory-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            width: 100%;
+        }
+        /* Navigation */
+        .theory-nav {
+            background: var(--glass);
+            border-right: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+            overflow-y: auto;
+            border-radius: 0 10px 10px 0;
+            height: calc(100vh - 250px);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .nav-title {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover {
+            border-color: rgba(201, 169, 97, 0.4);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            border-color: var(--primary);
+            background: rgba(201, 169, 97, 0.1);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.1);
+        }
+
+        .nav-item-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-item-text {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Content Area */
+        .theory-content {
+            padding: 0 2rem 2rem 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .theory-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            margin-bottom: 4rem;
+        }
+
+        .theory-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Concept Box */
+        .concept-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .concept-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .concept-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .concept-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(232, 232, 232, 0.9);
+        }
+
+        /* Exploit Cards */
+        .exploit-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .exploit-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .exploit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .exploit-card.red::before {
+            background: #ff3366;
+        }
+
+        .exploit-card.orange::before {
+            background: #ff9933;
+        }
+
+        .exploit-card.yellow::before {
+            background: #ffcc00;
+        }
+
+        .exploit-card.blue::before {
+            background: #3399ff;
+        }
+
+        .exploit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .exploit-card-title {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .exploit-card-text {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .exploit-card-list {
+            list-style: none;
+            padding-left: 1rem;
+            margin-top: 1rem;
+        }
+
+        .exploit-card-list li {
+            color: #ccc;
+            margin-bottom: 0.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .exploit-card-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        /* Lifecycle Flow */
+        .lifecycle-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .lifecycle-step {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--exploit-red);
+            padding: 1.5rem 3rem;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: 600;
+            text-align: center;
+            min-width: 350px;
+            position: relative;
+        }
+
+        .lifecycle-step::after {
+            content: '↓';
+            position: absolute;
+            bottom: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: var(--exploit-red);
+        }
+
+        .lifecycle-step:last-child::after {
+            display: none;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: var(--exploit-red);
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            line-height: 30px;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Concept Icons */
+        .concept-icons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .concept-icon-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .concept-icon-box:hover {
+            border-color: var(--exploit-red);
+            transform: translateY(-5px);
+        }
+
+        .concept-icon {
+            font-size: 3rem;
+            color: var(--exploit-red);
+            margin-bottom: 1rem;
+        }
+
+        .concept-icon-title {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .concept-icon-desc {
+            color: #aaa;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .tool-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .tool-icon {
+            font-size: 2.5rem;
+            color: var(--exploit-red);
+            margin-bottom: 1rem;
+        }
+
+        .tool-name {
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tool-desc {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Impact Severity */
+        .impact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .impact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-left: 4px solid;
+        }
+
+        .impact-item.low {
+            border-color: #00ff64;
+        }
+
+        .impact-item.medium {
+            border-color: #ffcc00;
+        }
+
+        .impact-item.critical {
+            border-color: #ff3366;
+        }
+
+        .impact-icon {
+            font-size: 2rem;
+        }
+
+        .impact-item.low .impact-icon {
+            color: #00ff64;
+        }
+
+        .impact-item.medium .impact-icon {
+            color: #ffcc00;
+        }
+
+        .impact-item.critical .impact-icon {
+            color: #ff3366;
+        }
+
+        .impact-content h4 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .impact-content p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Shadow Insight */
+        .shadow-insight {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            border-top: 1px solid rgba(201, 169, 97, 0.3);
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .insight-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(201, 169, 97, 0.3);
+        }
+
+        /* Ethics Block */
+        .ethics-block {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.1) 0%, rgba(0, 0, 0, 0.6) 100%);
+            border: 2px solid var(--primary);
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .ethics-quote {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px rgba(201, 169, 97, 0.3);
+        }
+
+        .ethics-points {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .ethics-points li {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ddd;
+        }
+
+        /* Immersion Block */
+        .immersion-block {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(255, 51, 102, 0.2) 100%);
+            border: 2px solid var(--exploit-red);
+            padding: 3rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .immersion-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+        }
+
+        .lab-button {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: var(--exploit-red);
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 2px solid var(--exploit-red);
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .lab-button:hover {
+            background: transparent;
+            color: var(--exploit-red);
+            box-shadow: 0 0 40px rgba(255, 51, 102, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* Mark as Learned Button */
+        .mark-learned-btn {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .mark-learned-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.4);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Layers -->
+    <div class="background-container">
+        <div class="web-mesh"></div>
+        <div class="packet-stream">
+            <div class="packet"></div>
+            <div class="packet"></div>
+            <div class="packet"></div>
+            <div class="packet"></div>
+        </div>
+        <div class="glitch-overlay"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="theory-container">
+        <!-- Header -->
+        <header class="theory-header">
+            <div class="header-content">
+                <h1 class="module-title">EXPLOITATION TACTICS</h1>
+                <p class="module-subtitle">Module 4 – Controlled Destruction</p>
+                <p class="module-quote">"The art of exploitation is not destruction—it is precision."</p>
+                <a href="cyber_training_dashboard.html?module=4" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="theory-layout">
+            <!-- Left Navigation -->
+            <nav class="theory-nav">
+                <div class="nav-title">Doctrine Selector</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="section1">
+                        <span class="nav-item-number">1️⃣</span>
+                        <span class="nav-item-text">What is Exploitation</span>
+                    </li>
+                    <li class="nav-item" data-section="section2">
+                        <span class="nav-item-number">2️⃣</span>
+                        <span class="nav-item-text">Types of Exploits</span>
+                    </li>
+                    <li class="nav-item" data-section="section3">
+                        <span class="nav-item-number">3️⃣</span>
+                        <span class="nav-item-text">Exploit Lifecycle</span>
+                    </li>
+                    <li class="nav-item" data-section="section4">
+                        <span class="nav-item-number">4️⃣</span>
+                        <span class="nav-item-text">Core Concepts</span>
+                    </li>
+                    <li class="nav-item" data-section="section5">
+                        <span class="nav-item-number">5️⃣</span>
+                        <span class="nav-item-text">Exploitation Tools</span>
+                    </li>
+                    <li class="nav-item" data-section="section6">
+                        <span class="nav-item-number">6️⃣</span>
+                        <span class="nav-item-text">Impact Analysis</span>
+                    </li>
+                    <li class="nav-item" data-section="section7">
+                        <span class="nav-item-number">7️⃣</span>
+                        <span class="nav-item-text">Ethics & Discipline</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="theory-content">
+
+                <!-- Section 1: What is Exploitation -->
+                <section class="theory-section visible" id="section1">
+                    <h2 class="section-title">What is Exploitation?</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Definition</h3>
+                        <p class="concept-text"
+                            style="font-size: 1.3rem; font-style: italic; color: var(--exploit-red);">
+                            "Using a vulnerability to gain unauthorized access or execute unintended actions."
+                        </p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Simple Breakdown</h3>
+                        <ul style="margin-left: 1.5rem; line-height: 1.8; color: #ddd;">
+                            <li><strong>Vulnerability</strong> = weakness</li>
+                            <li><strong>Exploit</strong> = method to use weakness</li>
+                            <li><strong>Result</strong> = access / execution / breach</li>
+                        </ul>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Real-World Analogy</h3>
+                        <div
+                            style="background: rgba(255, 51, 102, 0.1); padding: 1.5rem; border-left: 4px solid var(--exploit-red); margin-top: 1rem;">
+                            <p style="color: #ddd; line-height: 1.8;">
+                                <strong>Vulnerability</strong> = an open window<br>
+                                <strong>Exploit</strong> = climbing through<br>
+                                <strong>Result</strong> = reaching inside
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The difference between a warrior and a vandal is intent."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="1">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 2: Types of Exploits -->
+                <section class="theory-section" id="section2">
+                    <h2 class="section-title">Types of Exploits</h2>
+
+                    <div class="exploit-cards">
+                        <div class="exploit-card red">
+                            <div class="exploit-card-title">
+                                <i class="fas fa-satellite-dish"></i> Remote Exploits
+                            </div>
+                            <p class="exploit-card-text">
+                                Attack from a distance.<br>
+                                <strong>Used on:</strong> servers, network services, outdated open ports.
+                            </p>
+                        </div>
+
+                        <div class="exploit-card orange">
+                            <div class="exploit-card-title">
+                                <i class="fas fa-user-lock"></i> Local Exploits
+                            </div>
+                            <p class="exploit-card-text">
+                                Used AFTER attacker already has partial access.<br>
+                                <strong>Example:</strong> privilege escalation.
+                            </p>
+                        </div>
+
+                        <div class="exploit-card yellow">
+                            <div class="exploit-card-title">
+                                <i class="fas fa-globe"></i> Web Exploits
+                            </div>
+                            <p class="exploit-card-text">
+                                Target websites & apps.
+                            </p>
+                            <ul class="exploit-card-list">
+                                <li>SQL Injection</li>
+                                <li>XSS (Cross-Site Scripting)</li>
+                                <li>File Upload exploit</li>
+                            </ul>
+                        </div>
+
+                        <div class="exploit-card blue">
+                            <div class="exploit-card-title">
+                                <i class="fas fa-network-wired"></i> Network Exploits
+                            </div>
+                            <p class="exploit-card-text">
+                                Misconfigured services, outdated protocols, weak authentication.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Every exploit type has its battlefield. Know yours."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="2">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 3: Exploit Lifecycle -->
+                <section class="theory-section" id="section3">
+                    <h2 class="section-title">Exploit Lifecycle</h2>
+
+                    <p style="text-align: center; color: #aaa; margin-bottom: 2rem; font-size: 1.1rem;">
+                        <em>Follow the ritual of a cyber ninja</em>
+                    </p>
+
+                    <div class="lifecycle-flow">
+                        <div class="lifecycle-step">
+                            <span class="step-number">1</span> Vulnerability Discovery
+                        </div>
+                        <div class="lifecycle-step">
+                            <span class="step-number">2</span> Proof of Concept (PoC)
+                        </div>
+                        <div class="lifecycle-step">
+                            <span class="step-number">3</span> Exploit Creation
+                        </div>
+                        <div class="lifecycle-step">
+                            <span class="step-number">4</span> Payload Delivery
+                        </div>
+                        <div class="lifecycle-step">
+                            <span class="step-number">5</span> Execution & Outcome
+                        </div>
+                        <div class="lifecycle-step">
+                            <span class="step-number">6</span> Covering Tracks / Logs
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Each step is sacred. Skip one, and the ritual fails."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="3">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 4: Core Concepts -->
+                <section class="theory-section" id="section4">
+                    <h2 class="section-title">Common Exploitation Concepts</h2>
+
+                    <div class="concept-icons">
+                        <div class="concept-icon-box">
+                            <div class="concept-icon">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <div class="concept-icon-title">🔧 Payload</div>
+                            <p class="concept-icon-desc">
+                                The code executed on the target.<br>
+                                <strong>Examples:</strong> reverse shell, file read, admin access
+                            </p>
+                        </div>
+
+                        <div class="concept-icon-box">
+                            <div class="concept-icon">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <div class="concept-icon-title">🎣 Injection</div>
+                            <p class="concept-icon-desc">
+                                Forcing the system to run unintended commands.
+                            </p>
+                        </div>
+
+                        <div class="concept-icon-box">
+                            <div class="concept-icon">
+                                <i class="fas fa-memory"></i>
+                            </div>
+                            <div class="concept-icon-title">🧬 Buffer Overflow</div>
+                            <p class="concept-icon-desc">
+                                Overloading memory so the attacker controls execution.
+                            </p>
+                        </div>
+
+                        <div class="concept-icon-box">
+                            <div class="concept-icon">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div class="concept-icon-title">🏴‍☠ Privilege Escalation</div>
+                            <p class="concept-icon-desc">
+                                Turning small access into full control.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Master the concepts, and the tools become extensions of your will."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="4">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 5: Exploitation Tools -->
+                <section class="theory-section" id="section5">
+                    <h2 class="section-title">Popular Exploitation Tools</h2>
+
+                    <p style="text-align: center; color: #aaa; margin-bottom: 2rem;">
+                        <em>Theory only — conceptual understanding</em>
+                    </p>
+
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="tool-name">🔥 Metasploit Framework</div>
+                            <p class="tool-desc">Most famous exploitation toolkit (ethical usage).</p>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="tool-name">⚙ Exploit-DB</div>
+                            <p class="tool-desc">Online database of exploits.</p>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="tool-name">🧪 Burp Suite</div>
+                            <p class="tool-desc">Used for web app exploitation flow testing.</p>
+                        </div>
+
+                        <div class="tool-card">
+                            <div class="tool-icon">
+                                <i class="fas fa-satellite"></i>
+                            </div>
+                            <div class="tool-name">📡 Nmap NSE Scripts</div>
+                            <p class="tool-desc">Network exploitation helper scripts.</p>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Tools don't make the warrior. Understanding does."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="5">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 6: Impact Analysis -->
+                <section class="theory-section" id="section6">
+                    <h2 class="section-title">Impact of Successful Exploit</h2>
+
+                    <p style="color: #ddd; margin-bottom: 2rem; line-height: 1.8;">
+                        A successful exploit may cause:
+                    </p>
+
+                    <div class="impact-list">
+                        <div class="impact-item low">
+                            <div class="impact-icon">🟢</div>
+                            <div class="impact-content">
+                                <h4>Low Impact</h4>
+                                <p>Information disclosure, minor service disruption</p>
+                            </div>
+                        </div>
+
+                        <div class="impact-item medium">
+                            <div class="impact-icon">🟠</div>
+                            <div class="impact-content">
+                                <h4>Medium Impact</h4>
+                                <p>Unauthorized access, privilege escalation, data theft</p>
+                            </div>
+                        </div>
+
+                        <div class="impact-item critical">
+                            <div class="impact-icon">🔴</div>
+                            <div class="impact-content">
+                                <h4>Critical Impact</h4>
+                                <p>Remote code execution, service shutdown, full system compromise</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Know the weight of your actions before you strike."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="6">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 7: Ethics & Discipline -->
+                <section class="theory-section" id="section7">
+                    <h2 class="section-title">Ethics & Discipline</h2>
+
+                    <div class="ethics-block">
+                        <p class="ethics-quote">
+                            "The true warrior never exploits for destruction.<br>
+                            He exploits to test, protect, and strengthen."
+                        </p>
+
+                        <ul class="ethics-points">
+                            <li><strong>Ethical exploitation</strong> = authorized testing</li>
+                            <li><strong>Illegal exploitation</strong> = criminal offense</li>
+                            <li><strong>Intent + permission</strong> defines the path</li>
+                        </ul>
+                    </div>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">The Warrior's Code</h3>
+                        <ul style="margin-left: 1.5rem; line-height: 2; color: #ddd;">
+                            <li>Always obtain <strong>written authorization</strong> before testing</li>
+                            <li>Never exploit systems you don't have permission to test</li>
+                            <li>Report vulnerabilities responsibly</li>
+                            <li>Use knowledge to <strong>defend</strong>, not to harm</li>
+                            <li>Respect the boundary between testing and attacking</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Power without discipline is chaos. Discipline without power is
+                            useless."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="7">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+
+                    <!-- Immersion Block -->
+                    <div class="immersion-block">
+                        <p class="immersion-text">
+                            "You have seen the art of controlled destruction.<br>
+                            Only disciplined shadows can wield it responsibly."
+                        </p>
+                        <a href="lab-exploitation.html" class="lab-button">
+                            <i class="fas fa-skull-crossbones"></i> ENTER EXPLOITATION LAB
+                        </a>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.theory-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetSection = item.getAttribute('data-section');
+
+                // Update active nav
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                // Show target section
+                sections.forEach(section => section.classList.remove('visible'));
+                document.getElementById(targetSection).classList.add('visible');
+
+                // Scroll to top
+                document.querySelector('.theory-content').scrollTop = 0;
+            });
+        });
+
+        // Mark as Learned
+        const learnedButtons = document.querySelectorAll('.mark-learned-btn');
+        learnedButtons.forEach(btn => {
+            const sectionNum = btn.getAttribute('data-section');
+            const storageKey = `module4_section${sectionNum}_learned`;
+
+            // Check if already learned
+            if (localStorage.getItem(storageKey) === 'true') {
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Learned ✓';
+                btn.style.background = 'rgba(0, 255, 100, 0.2)';
+                btn.style.borderColor = '#00ff64';
+                btn.style.color = '#00ff64';
+            }
+
+            btn.addEventListener('click', () => {
+                localStorage.setItem(storageKey, 'true');
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Learned ✓';
+                btn.style.background = 'rgba(0, 255, 100, 0.2)';
+                btn.style.borderColor = '#00ff64';
+                btn.style.color = '#00ff64';
+            });
+        });
+
+        // Track progress
+        function updateProgress() {
+            let learned = 0;
+            for (let i = 1; i <= 7; i++) {
+                if (localStorage.getItem(`module4_section${i}_learned`) === 'true') {
+                    learned++;
+                }
+            }
+            const percentage = Math.round((learned / 7) * 100);
+            console.log(`Module 4 Progress: ${percentage}%`);
+        }
+
+        updateProgress();
+    </script>
+</body>
+
+</html>

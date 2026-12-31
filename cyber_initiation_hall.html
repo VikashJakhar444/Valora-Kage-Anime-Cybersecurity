@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Initiation Hall - Valora Kage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+JP:wght@300;400&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #000;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* Entry Transition - Refined */
+        .entry-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 30000;
+            opacity: 1;
+            animation: blackToGlitch 1.5s ease-out forwards;
+            animation-delay: 0.1s;
+        }
+
+        @keyframes blackToGlitch {
+            0% {
+                opacity: 1;
+            }
+
+            60% {
+                opacity: 1;
+            }
+
+            65% {
+                opacity: 0.3;
+                filter: brightness(1.3) contrast(1.1);
+            }
+
+            70% {
+                opacity: 0.7;
+                filter: brightness(0.9) contrast(1.3);
+            }
+
+            75% {
+                opacity: 0.2;
+            }
+
+            80% {
+                opacity: 0.5;
+            }
+
+            85% {
+                opacity: 0.1;
+            }
+
+            100% {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        /* Background with Subtle Breathing */
+        .background-container {
+            position: fixed;
+            top: -5%;
+            left: -5%;
+            width: 110%;
+            height: 110%;
+            background-image: url('images/cyberinitiationhall.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform-origin: center;
+            transition: transform 0.15s ease-out;
+            z-index: 0;
+            animation: breathe 12s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1.1);
+            }
+
+            50% {
+                transform: scale(1.11);
+            }
+        }
+
+        .background-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at top left, rgba(139, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(201, 169, 97, 0.08) 0%, transparent 50%),
+                rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        /* Mist - Subtle */
+        .mist-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.4;
+        }
+
+        .mist {
+            position: absolute;
+            width: 300%;
+            height: 100%;
+            background: radial-gradient(ellipse 800px 400px, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+            filter: blur(60px);
+        }
+
+        .mist-1 {
+            top: 0;
+            left: -100%;
+            animation: mistDrift1 70s linear infinite;
+        }
+
+        .mist-2 {
+            top: 30%;
+            left: -120%;
+            animation: mistDrift2 90s linear infinite;
+            animation-delay: -20s;
+        }
+
+        @keyframes mistDrift1 {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(40%, 3%);
+            }
+        }
+
+        @keyframes mistDrift2 {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50%, -2%);
+            }
+        }
+
+        /* Kanji - Toned Down */
+        .kanji-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.6;
+        }
+
+        .kanji {
+            position: absolute;
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2.5rem;
+            color: rgba(201, 169, 97, 0.2);
+            text-shadow: 0 0 8px rgba(201, 169, 97, 0.3);
+            animation: kanjiFloat linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes kanjiFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.3;
+            }
+
+            90% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(-20vh) rotate(10deg);
+                opacity: 0;
+            }
+        }
+
+        /* Code Rain - Minimal */
+        .code-rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.25;
+        }
+
+        .code-column {
+            position: absolute;
+            top: -100%;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: rgba(201, 169, 97, 0.4);
+            text-shadow: 0 0 5px rgba(201, 169, 97, 0.2);
+            white-space: nowrap;
+            animation: codeRain linear infinite;
+        }
+
+        @keyframes codeRain {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(120vh);
+                opacity: 0;
+            }
+        }
+
+        /* Warning Lights - Minimal (Only 2) */
+        .danger-indicators {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .warning-light {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(139, 0, 0, 0.6);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.4);
+            animation: warningPulse 3s ease-in-out infinite;
+        }
+
+        .warning-light.top-left {
+            top: 20px;
+            left: 20px;
+        }
+
+        .warning-light.bottom-right {
+            bottom: 20px;
+            right: 20px;
+        }
+
+        @keyframes warningPulse {
+
+            0%,
+            100% {
+                opacity: 0.2;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Content */
+        .content {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4rem 2rem;
+            color: #fff;
+        }
+
+        /* Title - Elegant */
+        .main-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #E8E8E8;
+            text-shadow:
+                0 0 15px rgba(201, 169, 97, 0.3),
+                2px 2px 4px rgba(0, 0, 0, 0.8);
+            animation: titleAppear 2s ease-out;
+            animation-delay: 0.3s;
+            animation-fill-mode: backwards;
+        }
+
+        @keyframes titleAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Typewriter - Subtle */
+        .typewriter-subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: rgba(232, 232, 232, 0.7);
+            letter-spacing: 0.08em;
+            text-align: center;
+            margin-bottom: 3rem;
+            min-height: 2em;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+            animation-delay: 0.8s;
+        }
+
+        .typewriter-text {
+            border-right: 2px solid rgba(201, 169, 97, 0.5);
+            padding-right: 5px;
+            animation: blink 0.8s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        /* Identity Zone - Integrated */
+        .identity-zone {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            margin-bottom: 3rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+            animation-delay: 1.2s;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .zone-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.2em;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #C9A961;
+            text-shadow: 0 0 10px rgba(201, 169, 97, 0.3);
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: rgba(232, 232, 232, 0.6);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .cyber-input-wrapper {
+            position: relative;
+        }
+
+        .cyber-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            border-radius: 2px;
+            color: #E8E8E8;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+        }
+
+        .cyber-input:focus {
+            outline: none;
+            border-color: rgba(201, 169, 97, 0.6);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.2);
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .cyber-input::placeholder {
+            color: rgba(201, 169, 97, 0.3);
+        }
+
+        /* Character Counter */
+        .char-counter {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            color: rgba(232, 232, 232, 0.3);
+            pointer-events: none;
+        }
+
+        .char-counter.warning {
+            color: #C9A961;
+        }
+
+        .char-counter.danger {
+            color: #8B0000;
+        }
+
+        /* Level Cards - Subtle */
+        .level-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .level-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+            border-radius: 2px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .level-card:hover {
+            border-color: rgba(201, 169, 97, 0.5);
+            transform: translateX(5px);
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 4px 20px rgba(201, 169, 97, 0.1);
+        }
+
+        .level-card.selected {
+            border-color: #C9A961;
+            background: rgba(201, 169, 97, 0.08);
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.2);
+            transform: translateX(5px);
+        }
+
+        .level-icon {
+            font-size: 1.5rem;
+            margin-right: 1rem;
+            display: inline-block;
+            opacity: 0.7;
+        }
+
+        .level-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: #E8E8E8;
+        }
+
+        .level-desc {
+            font-size: 0.9rem;
+            color: rgba(232, 232, 232, 0.5);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .hover-hint {
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .error-message {
+            color: #8B0000;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: shake 0.4s ease-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25%,
+            75% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+        }
+
+        .input-error {
+            border-color: #8B0000 !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .identity-zone {
+                padding: 2rem 1.5rem;
+            }
+
+            .primary-button {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Initiation Message - Dark Cyber Manga Style */
+        .initiation-message {
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+            background: rgba(10, 10, 10, 0.95);
+            border: 3px solid #C9A961;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+            transform: rotate(-1deg);
+            max-width: 700px;
+            width: 90%;
+            z-index: 100;
+        }
+
+        .initiation-message::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            pointer-events: none;
+        }
+
+        .initiation-message.show {
+            display: block;
+            animation: slamReveal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slamReveal {
+            0% {
+                transform: scale(3) rotate(10deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1) rotate(-1deg);
+                opacity: 1;
+            }
+        }
+
+        .initiation-line {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #E8E8E8;
+            margin-bottom: 0.8rem;
+            opacity: 0;
+            transform: translateX(-15px);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .initiation-line.reveal {
+            animation: lineReveal 0.3s ease-out forwards;
+        }
+
+        @keyframes lineReveal {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Primary Button - Anime Style */
+        .primary-button {
+            margin-top: 3rem;
+            padding: 1.2rem 4rem;
+            background: #C9A961;
+            border: 3px solid #000;
+            border-radius: 0;
+            color: #000;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            display: none;
+            box-shadow: 5px 5px 0px #000;
+            transform: skewX(-15deg);
+            overflow: hidden;
+        }
+
+        .primary-button span {
+            display: block;
+            transform: skewX(15deg);
+        }
+
+        .primary-button.show {
+            display: inline-block;
+            opacity: 0;
+            animation: slideUpFade 0.5s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: skewX(-15deg) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: skewX(-15deg) translateY(0);
+            }
+        }
+
+        .primary-button:hover {
+            background: #000;
+            color: #C9A961;
+            border-color: #C9A961;
+            box-shadow: 8px 8px 0px rgba(201, 169, 97, 0.5);
+            transform: skewX(-15deg) translate(-2px, -2px);
+        }
+
+        .primary-button:active {
+            transform: skewX(-15deg) translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(201, 169, 97, 0.5);
+        }
+
+        /* Back Button */
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: #C9A961;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            z-index: 100;
+            transition: all 0.3s ease;
+            padding: 0.8rem 1.5rem;
+            background: #000;
+            border: 2px solid #C9A961;
+            transform: skewX(-10deg);
+            box-shadow: 3px 3px 0px rgba(201, 169, 97, 0.3);
+        }
+
+        .back-button svg {
+            transform: skewX(10deg);
+            transition: transform 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #C9A961;
+            color: #000;
+            transform: skewX(-10deg) translateY(-2px);
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.5);
+        }
+
+        .back-button:hover svg {
+            transform: skewX(10deg) translateX(-3px);
+            stroke: #000;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-shuriken {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(201, 169, 97, 0.2);
+            border-top-color: #C9A961;
+            border-radius: 50%;
+            animation: shurikenSpin 1s linear infinite;
+        }
+
+        @keyframes shurikenSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 1.5rem;
+            color: #C9A961;
+            font-size: 1.2rem;
+            letter-spacing: 0.2em;
+        }
+
+        /* Entry Spinner */
+        .entry-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(201, 169, 97, 0.2);
+            border-top-color: #C9A961;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .entry-text {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #C9A961;
+            font-size: 1.2rem;
+            letter-spacing: 0.3em;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="entry-transition">
+        <div class="entry-loader"></div>
+        <div class="entry-text">INITIALIZING...</div>
+    </div>
+
+    <div class="background-container" id="bgContainer"></div>
+
+    <!-- Mist -->
+    <div class="mist-container">
+        <div class="mist mist-1"></div>
+        <div class="mist mist-2"></div>
+    </div>
+
+    <!-- Kanji -->
+    <div class="kanji-container" id="kanjiContainer"></div>
+
+    <!-- Code Rain -->
+    <div class="code-rain-container" id="codeRainContainer"></div>
+
+    <!-- Danger Indicators -->
+    <div class="danger-indicators">
+        <div class="warning-light top-left"></div>
+        <div class="warning-light bottom-right"></div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-shuriken"></div>
+        <div class="loading-text">INITIALIZING...</div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="path.html" class="back-button" aria-label="Return to Path Selection">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </svg>
+        RETURN
+    </a>
+
+    <!-- Content -->
+    <div class="content">
+        <h1 class="main-title">CYBER INITIATION HALL</h1>
+
+        <div class="typewriter-subtitle">
+            <span class="typewriter-text" id="typewriter"></span>
+        </div>
+
+        <!-- Identity Zone -->
+        <div class="identity-zone">
+            <h2 class="zone-title">Identity Creation</h2>
+
+            <!-- Cyber Name -->
+            <div class="input-group">
+                <label class="input-label" for="cyberName">Enter Your Cyber Name</label>
+                <div class="cyber-input-wrapper">
+                    <input type="text" class="cyber-input" id="cyberName" placeholder="Shadow_Ronin" maxlength="20"
+                        autocomplete="off">
+                    <span class="char-counter" id="charCounter">0/20</span>
+                </div>
+                <div class="error-message" id="nameError">⚠ Identity required</div>
+            </div>
+
+            <!-- Level Selection -->
+            <div class="input-group">
+                <label class="input-label">Select Your Level</label>
+                <div class="level-cards">
+                    <div class="level-card" data-level="novice" tabindex="0">
+                        <span class="level-icon">🜂</span>
+                        <span class="level-name">NOVICE</span>
+                        <div class="level-desc">I am beginning the path.</div>
+                    </div>
+                    <div class="level-card" data-level="adept" tabindex="0">
+                        <span class="level-icon">🜄</span>
+                        <span class="level-name">ADEPT</span>
+                        <div class="level-desc">I know the basics</div>
+                    </div>
+                    <div class="level-card" data-level="shadow" tabindex="0">
+                        <span class="level-icon">🜁</span>
+                        <span class="level-name">SHADOW</span>
+                        <div class="level-desc">I seek dominance</div>
+                    </div>
+                </div>
+                <div class="hover-hint">Your choice shapes your journey</div>
+                <div class="error-message" id="levelError">⚠ Path must be chosen</div>
+            </div>
+        </div>
+
+        <!-- Initiation Message -->
+        <div class="initiation-message" id="initiationMessage">
+            <div class="initiation-line">Warrior, your path is set.</div>
+            <div class="initiation-line">From this moment, you are bound to the code.</div>
+            <div class="initiation-line">Fail, and the system rejects you.</div>
+            <div class="initiation-line">Persist, and you evolve.</div>
+        </div>
+
+        <!-- Primary Button -->
+        <button class="primary-button" id="beginButton">
+            <span>BEGIN TRAINING</span>
+        </button>
+    </div>
+
+    <script>
+        let selectedLevel = null;
+        const bgContainer = document.getElementById('bgContainer');
+        const cyberNameInput = document.getElementById('cyberName');
+        const charCounter = document.getElementById('charCounter');
+        const levelCards = document.querySelectorAll('.level-card');
+        const initiationMessage = document.getElementById('initiationMessage');
+        const beginButton = document.getElementById('beginButton');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const nameError = document.getElementById('nameError');
+        const levelError = document.getElementById('levelError');
+
+        // Subtle Parallax (15px)
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            const mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            const translateX = mouseX * 15;
+            const translateY = mouseY * 15;
+            bgContainer.style.transform = `translate(${translateX}px, ${translateY}px) scale(1.11)`;
+        });
+
+        cyberNameInput.addEventListener('input', (e) => {
+            const length = e.target.value.length;
+            charCounter.textContent = `${length}/20`;
+            charCounter.classList.toggle('warning', length > 15 && length <= 18);
+            charCounter.classList.toggle('danger', length > 18);
+            nameError.classList.remove('show');
+            checkReadiness();
+        });
+
+        // Level Selection
+        levelCards.forEach(card => {
+            card.addEventListener('click', () => selectLevel(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectLevel(card);
+                }
+            });
+        });
+
+        function selectLevel(card) {
+            levelCards.forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedLevel = card.dataset.level;
+            levelError.classList.remove('show');
+
+            // Play selection sound
+            if (window.parent && window.parent.soundManager) {
+                window.parent.soundManager.playSFX('card_click');
+            }
+
+            checkReadiness();
+        }
+
+        function checkReadiness() {
+            const name = cyberNameInput.value.trim();
+            if (name && selectedLevel) {
+                showInitiationMessage();
+            }
+        }
+
+        function showInitiationMessage() {
+            initiationMessage.classList.add('show');
+
+            // Dramatic audio effect
+            if (window.parent && window.parent.soundManager) {
+                const sm = window.parent.soundManager;
+                
+                // Start wind ambient sound
+                sm.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+                sm.playSFX('heartbeat');
+                sm.lowerBGMForDrama(1000); // Lower volume for 1 second fade
+
+                // Restore volume after message is read (approx 5 seconds)
+                setTimeout(() => {
+                    sm.restoreBGMVolumes(2000);
+                }, 5000);
+            }
+
+            // Auto-scroll to message
+            setTimeout(() => {
+                initiationMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+
+            const lines = initiationMessage.querySelectorAll('.initiation-line');
+            lines.forEach((line, index) => {
+                setTimeout(() => line.classList.add('reveal'), index * 400);
+            });
+
+            setTimeout(() => {
+                beginButton.classList.add('show');
+                // Ensure button is also in view when it appears
+                setTimeout(() => {
+                    beginButton.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }, lines.length * 400 + 400);
+        }
+
+        // Begin Button
+        beginButton.addEventListener('click', () => {
+            const name = cyberNameInput.value.trim();
+            if (!name) {
+                cyberNameInput.classList.add('input-error');
+                nameError.classList.add('show');
+                setTimeout(() => cyberNameInput.classList.remove('input-error'), 500);
+                return;
+            }
+            if (!selectedLevel) {
+                levelError.classList.add('show');
+                return;
+            }
+
+            // Play confirmation sound
+            if (window.parent && window.parent.soundManager) {
+                window.parent.soundManager.playSFX('sword_slash');
+            }
+
+            localStorage.setItem('cyberName', name);
+            localStorage.setItem('cyberLevel', selectedLevel);
+
+            // Navigate to dashboard
+            window.location.href = 'cyber_training_dashboard.html';
+        });
+
+        // Kanji - Reduced
+        function initKanji() {
+            const container = document.getElementById('kanjiContainer');
+            const kanjiSymbols = ['侍', '武', '道', '心', '技', '体', '忍', '刀', '剣'];
+            setInterval(() => {
+                const kanji = document.createElement('div');
+                kanji.className = 'kanji';
+                kanji.textContent = kanjiSymbols[Math.floor(Math.random() * kanjiSymbols.length)];
+                kanji.style.left = Math.random() * 100 + '%';
+                kanji.style.fontSize = (2 + Math.random() * 1.5) + 'rem';
+                kanji.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(kanji);
+                setTimeout(() => kanji.remove(), 28000);
+            }, 4000);
+        }
+
+        // Code Rain - Minimal
+        function initCodeRain() {
+            const container = document.getElementById('codeRainContainer');
+            const codeChars = '01アイウエオカキクサシスセソタチツテトナニヌネノ';
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => createCodeColumn(container, codeChars), i * 200);
+            }
+            setInterval(() => createCodeColumn(container, codeChars), 2500);
+        }
+
+        function createCodeColumn(container, chars) {
+            const column = document.createElement('div');
+            column.className = 'code-column';
+            column.style.left = Math.random() * 100 + '%';
+            column.style.animationDuration = (10 + Math.random() * 8) + 's';
+            let text = '';
+            const length = 8 + Math.floor(Math.random() * 12);
+            for (let i = 0; i < length; i++) {
+                text += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+            }
+            column.innerHTML = text;
+            container.appendChild(column);
+            setTimeout(() => column.remove(), 20000);
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize audio via parent
+            if (window.parent && window.parent.soundManager) {
+                const sm = window.parent.soundManager;
+                
+                // Start wind ambient sound
+                sm.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+                sm.setCurrentPage('initiation');
+                console.log('⛩️ Initiation Hall loaded - dual-layer BGM continues');
+            }
+
+            // Character Dialogue
+            if (window.parent && window.parent.characterManager) {
+                setTimeout(() => {
+                    window.parent.characterManager.reset();
+                    setTimeout(() => {
+                        window.parent.characterManager.speak("Welcome to the Initiation Hall. Here, your skills will be forged in fire.", 40);
+                    }, 500);
+                }, 1500);
+            }
+
+            initKanji();
+            initCodeRain();
+            setTimeout(() => typeWriter(), 1300);
+        });
+
+        // Typewriter effect
+        function typeWriter() {
+            const text = "Only those who master chaos can control the network.";
+            const element = document.getElementById('typewriter');
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    const delay = [',', '.'].includes(text.charAt(i)) ? 250 : 85;
+                    i++;
+                    setTimeout(type, delay);
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+
+</html>

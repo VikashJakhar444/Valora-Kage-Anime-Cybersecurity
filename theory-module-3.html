@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 3: Vulnerability Hunting - Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C9A961;
+            --secondary: #1a1a1a;
+            --accent: #8B0000;
+            --danger-red: #ff0033;
+            --text: #E8E8E8;
+            --glass: rgba(10, 10, 10, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* --- Background Effects --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Animated scan lines */
+        .scan-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg,
+                    rgba(255, 0, 51, 0.03) 0px,
+                    transparent 2px,
+                    transparent 4px);
+            animation: scanMove 8s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes scanMove {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(20px);
+            }
+        }
+
+        /* Radar pulse */
+        .radar-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 0, 51, 0.2);
+            animation: radarPulse 3s ease-out infinite;
+        }
+
+        @keyframes radarPulse {
+            0% {
+                width: 300px;
+                height: 300px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 800px;
+                height: 800px;
+                opacity: 0;
+            }
+        }
+
+        /* --- Layout --- */
+        .theory-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .theory-header {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-bottom: 2px solid rgba(201, 169, 97, 0.3);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .module-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 0, 51, 0.6), 0 2px 10px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .module-subtitle {
+            font-size: 1.1rem;
+            color: #C9A961;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .module-quote {
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+            color: rgba(201, 169, 97, 0.9);
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 2px solid #C9A961;
+            color: #C9A961;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: rgba(201, 169, 97, 0.2);
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.4);
+            transform: translateY(-2px);
+            color: #fff;
+        }
+
+        /* Main Layout */
+                .theory-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            width: 100%;
+        }
+        /* Navigation */
+        .theory-nav {
+            background: var(--glass);
+            border-right: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+            overflow-y: auto;
+            border-radius: 0 10px 10px 0;
+            height: calc(100vh - 250px);
+            position: sticky; z-index: 10;
+            top: 2rem;
+        }
+
+        .nav-title {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover {
+            border-color: rgba(201, 169, 97, 0.4);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            border-color: var(--primary);
+            background: rgba(201, 169, 97, 0.1);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.1);
+        }
+
+        .nav-item-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-item-text {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Content Area */
+        .theory-content {
+            padding: 0 2rem 2rem 0;
+            overflow: visible; position: relative; z-index: 20;
+            scroll-behavior: smooth;
+        }
+
+        .theory-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            margin-bottom: 4rem;
+        }
+
+        .theory-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Concept Box */
+        .concept-box {
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .concept-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .concept-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .concept-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(232, 232, 232, 0.9);
+        }
+
+        /* Shadow Insight */
+        .shadow-insight {
+            text-align: center;
+            margin: 3rem 0;
+            padding: 2rem;
+            border-top: 1px solid rgba(201, 169, 97, 0.3);
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .insight-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(201, 169, 97, 0.3);
+        }
+
+        /* Mark as Learned Button */
+        .mark-learned-btn {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .mark-learned-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.4);
+        }
+
+        /* --- Module 3 Specific Styles --- */
+
+        /* Broken Shield Visual */
+        .visual-icon-large {
+            font-size: 5rem;
+            margin: 2rem 0;
+            text-align: center;
+            color: var(--danger-red);
+            animation: crackPulse 2s infinite;
+        }
+
+        @keyframes crackPulse {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 10px var(--danger-red));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 25px var(--danger-red));
+            }
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .comparison-table th {
+            background: rgba(201, 169, 97, 0.2);
+            color: var(--primary);
+            padding: 1rem;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ddd;
+        }
+
+        /* Vulnerability Cards */
+        .vuln-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .vuln-card {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .vuln-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .vuln-card.red::before {
+            background: #ff0033;
+        }
+
+        .vuln-card.blue::before {
+            background: #0099ff;
+        }
+
+        .vuln-card.yellow::before {
+            background: #ffcc00;
+        }
+
+        .vuln-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .vuln-card-title {
+            color: #fff;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vuln-card-list {
+            list-style: none;
+            padding-left: 1rem;
+        }
+
+        .vuln-card-list li {
+            color: #ccc;
+            margin-bottom: 0.5rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .vuln-card-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .flow-step {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--primary);
+            padding: 1.5rem 3rem;
+            border-radius: 5px;
+            color: #fff;
+            font-weight: 600;
+            text-align: center;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .flow-step::after {
+            content: '↓';
+            position: absolute;
+            bottom: -2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .flow-step:last-child::after {
+            display: none;
+        }
+
+        .flow-description {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            font-weight: normal;
+        }
+
+        /* Tools Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .tool-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        /* Risk Meter */
+        .risk-meter {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .risk-level {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border-left: 4px solid;
+        }
+
+        .risk-level.low {
+            border-color: #00ff64;
+        }
+
+        .risk-level.medium {
+            border-color: #ffcc00;
+        }
+
+        .risk-level.high {
+            border-color: #ff0033;
+        }
+
+        .risk-icon {
+            font-size: 2rem;
+        }
+
+        .risk-level.low .risk-icon {
+            color: #00ff64;
+        }
+
+        .risk-level.medium .risk-icon {
+            color: #ffcc00;
+        }
+
+        .risk-level.high .risk-icon {
+            color: #ff0033;
+        }
+
+        .risk-content h4 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-content p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Ethical Block */
+        .ethical-block {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.1) 0%, rgba(0, 0, 0, 0.6) 100%);
+            border: 2px solid var(--primary);
+            padding: 2rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .ethical-quote {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px rgba(201, 169, 97, 0.3);
+        }
+
+        .ethical-points {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .ethical-points li {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ddd;
+        }
+
+        /* Immersion Block */
+        .immersion-block {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(139, 0, 0, 0.2) 100%);
+            border: 2px solid var(--danger-red);
+            padding: 3rem;
+            margin: 3rem 0;
+            text-align: center;
+        }
+
+        .immersion-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(255, 0, 51, 0.5);
+        }
+
+        .lab-button {
+            display: inline-block;
+            padding: 1rem 3rem;
+            background: var(--danger-red);
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 2px solid var(--danger-red);
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .lab-button:hover {
+            background: transparent;
+            color: var(--danger-red);
+            box-shadow: 0 0 40px rgba(255, 0, 51, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* Tooltip on hover */
+        .tooltip-word {
+            z-index: 10;
+            position: relative;
+            color: var(--danger-red);
+            font-weight: 600;
+            cursor: help;
+        }
+
+        .tooltip-word:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            border: 1px solid var(--danger-red);
+            padding: 0.5rem 1rem;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            z-index: 9999;
+            margin-bottom: 5px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Layers -->
+    <div class="background-container">
+        <div class="scan-lines"></div>
+        <div class="radar-pulse"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="theory-container">
+        <!-- Header -->
+        <header class="theory-header">
+            <div class="header-content">
+                <h1 class="module-title">VULNERABILITY HUNTING</h1>
+                <p class="module-subtitle">Module 3 – Detection & Analysis</p>
+                <p class="module-quote">"Every system has weakness. The skilled warrior sees what others ignore."</p>
+                <a href="cyber_training_dashboard.html?module=3" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="theory-layout">
+            <!-- Left Navigation -->
+            <nav class="theory-nav">
+                <div class="nav-title">Doctrine Selector</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="section1">
+                        <span class="nav-item-number">1️⃣</span>
+                        <span class="nav-item-text">What is Vulnerability</span>
+                    </li>
+                    <li class="nav-item" data-section="section2">
+                        <span class="nav-item-number">2️⃣</span>
+                        <span class="nav-item-text">Threat vs Exploit</span>
+                    </li>
+                    <li class="nav-item" data-section="section3">
+                        <span class="nav-item-number">3️⃣</span>
+                        <span class="nav-item-text">Types of Vulnerabilities</span>
+                    </li>
+                    <li class="nav-item" data-section="section4">
+                        <span class="nav-item-number">4️⃣</span>
+                        <span class="nav-item-text">Assessment Process</span>
+                    </li>
+                    <li class="nav-item" data-section="section5">
+                        <span class="nav-item-number">5️⃣</span>
+                        <span class="nav-item-text">Scanning Tools</span>
+                    </li>
+                    <li class="nav-item" data-section="section6">
+                        <span class="nav-item-number">6️⃣</span>
+                        <span class="nav-item-text">Risk Levels</span>
+                    </li>
+                    <li class="nav-item" data-section="section7">
+                        <span class="nav-item-number">7️⃣</span>
+                        <span class="nav-item-text">Ethical Importance</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="theory-content">
+
+                <!-- Section 1: What is a Vulnerability -->
+                <section class="theory-section visible" id="section1">
+                    <h2 class="section-title">What is a Vulnerability?</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Definition</h3>
+                        <p class="concept-text">
+                            A <span class="tooltip-word"
+                                data-tooltip="A silent weakness waiting to be exploited">vulnerability</span> is a
+                            weakness in a system, software, network, or configuration that can be exploited by an
+                            attacker to gain unauthorized access or cause damage.
+                        </p>
+                    </div>
+
+                    <div class="visual-icon-large">
+                        <i class="fas fa-shield-alt" style="position: relative;">
+                            <i class="fas fa-bolt"
+                                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.5em; color: #ffcc00;"></i>
+                        </i>
+                    </div>
+                    <p style="text-align: center; color: #aaa; margin-bottom: 2rem;">High Alert!!</p>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Common Causes</h3>
+                        <ul style="margin-left: 1.5rem; line-height: 1.8; color: #ddd;">
+                            <li><strong>Poor coding practices</strong> – Unvalidated inputs, insecure functions</li>
+                            <li><strong>Misconfigured servers</strong> – Default passwords, open permissions</li>
+                            <li><strong>Outdated software</strong> – Unpatched systems with known flaws</li>
+                            <li><strong>Weak passwords</strong> – Easy-to-guess credentials</li>
+                            <li><strong>Open ports & services</strong> – Unnecessary exposure to the network</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The crack invisible to most is the gateway for the aware."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="1">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 2: Difference Between Threat, Vulnerability & Exploit -->
+                <section class="theory-section" id="section2">
+                    <h2 class="section-title">Threat vs Vulnerability vs Exploit</h2>
+
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Term</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Vulnerability</strong></td>
+                                <td>The weakness</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Threat</strong></td>
+                                <td>The danger</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Exploit</strong></td>
+                                <td>The method used to attack</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="concept-box" style="margin-top: 2rem;">
+                        <h3 class="concept-title">Real-World Example</h3>
+                        <p class="concept-text" style="margin-bottom: 1rem;">
+                            <strong>System = House</strong>
+                        </p>
+                        <ul style="margin-left: 1.5rem; line-height: 1.8; color: #ddd;">
+                            <li><strong style="color: var(--danger-red);">Vulnerability</strong> = Open window</li>
+                            <li><strong style="color: #ffcc00;">Threat</strong> = Thief</li>
+                            <li><strong style="color: #0099ff;">Exploit</strong> = Climbing inside through window</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Know the difference between the flaw, the danger, and the strike."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="2">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 3: Types of Vulnerabilities -->
+                <section class="theory-section" id="section3">
+                    <h2 class="section-title">Types of Vulnerabilities</h2>
+
+                    <div class="vuln-cards">
+                        <div class="vuln-card red">
+                            <h3 class="vuln-card-title">
+                                <i class="fas fa-code"></i> Software Vulnerabilities
+                            </h3>
+                            <ul class="vuln-card-list">
+                                <li>Buffer overflow</li>
+                                <li>SQL Injection</li>
+                                <li>XSS (Cross-Site Scripting)</li>
+                            </ul>
+                        </div>
+
+                        <div class="vuln-card blue">
+                            <h3 class="vuln-card-title">
+                                <i class="fas fa-network-wired"></i> Network Vulnerabilities
+                            </h3>
+                            <ul class="vuln-card-list">
+                                <li>Open ports</li>
+                                <li>Weak firewall rules</li>
+                                <li>Insecure protocols</li>
+                            </ul>
+                        </div>
+
+                        <div class="vuln-card yellow">
+                            <h3 class="vuln-card-title">
+                                <i class="fas fa-user-shield"></i> Human Vulnerabilities
+                            </h3>
+                            <ul class="vuln-card-list">
+                                <li>Phishing susceptibility</li>
+                                <li>Poor awareness</li>
+                                <li>Social engineering</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Code, network, human — all can be broken."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="3">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 4: Vulnerability Assessment Process -->
+                <section class="theory-section" id="section4">
+                    <h2 class="section-title">Vulnerability Assessment Process</h2>
+
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            Reconnaissance
+                            <div class="flow-description">Gathering initial information</div>
+                        </div>
+                        <div class="flow-step">
+                            Scanning
+                            <div class="flow-description">Finding open services</div>
+                        </div>
+                        <div class="flow-step">
+                            Identification
+                            <div class="flow-description">Detecting weak points</div>
+                        </div>
+                        <div class="flow-step">
+                            Analysis
+                            <div class="flow-description">Measuring risk level</div>
+                        </div>
+                        <div class="flow-step">
+                            Reporting
+                            <div class="flow-description">Documenting findings</div>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The hunt follows a path — observe, scan, identify, analyze."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="4">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 5: Common Vulnerability Scanning Tools -->
+                <section class="theory-section" id="section5">
+                    <h2 class="section-title">Common Vulnerability Scanning Tools</h2>
+
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <i class="fas fa-map-marked-alt"
+                                style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3>Nmap</h3>
+                            <p style="color: #aaa; font-size: 0.9rem;">Port scanning tool</p>
+                        </div>
+                        <div class="tool-card">
+                            <i class="fas fa-shield-virus"
+                                style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3>Nessus</h3>
+                            <p style="color: #aaa; font-size: 0.9rem;">Vulnerability scanner</p>
+                        </div>
+                        <div class="tool-card">
+                            <i class="fas fa-search"
+                                style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3>OpenVAS</h3>
+                            <p style="color: #aaa; font-size: 0.9rem;">Open-source scanner</p>
+                        </div>
+                        <div class="tool-card">
+                            <i class="fas fa-server"
+                                style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3>Nikto</h3>
+                            <p style="color: #aaa; font-size: 0.9rem;">Web server scanner</p>
+                        </div>
+                    </div>
+
+                    <div class="concept-box" style="margin-top: 2rem;">
+                        <p class="concept-text" style="font-style: italic; text-align: center;">
+                            > These tools help ethical professionals identify weaknesses before attackers exploit them.
+                        </p>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Tools are extensions of the warrior's vision."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="5">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 6: Risk Levels in Vulnerabilities -->
+                <section class="theory-section" id="section6">
+                    <h2 class="section-title">Risk Levels in Vulnerabilities</h2>
+
+                    <div class="risk-meter">
+                        <div class="risk-level low">
+                            <div class="risk-icon">🟢</div>
+                            <div class="risk-content">
+                                <h4>Low Risk</h4>
+                                <p>Minimal impact – Informational findings</p>
+                            </div>
+                        </div>
+                        <div class="risk-level medium">
+                            <div class="risk-icon">🟠</div>
+                            <div class="risk-content">
+                                <h4>Medium Risk</h4>
+                                <p>Needs attention – Could lead to security issues</p>
+                            </div>
+                        </div>
+                        <div class="risk-level high">
+                            <div class="risk-icon">🔴</div>
+                            <div class="risk-content">
+                                <h4>High Risk</h4>
+                                <p>Critical system threat – Immediate action required</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="concept-box" style="margin-top: 2rem;">
+                        <h3 class="concept-title">High Vulnerability Impact</h3>
+                        <ul style="margin-left: 1.5rem; line-height: 1.8; color: #ddd;">
+                            <li>Can lead to <strong style="color: var(--danger-red);">data breach</strong></li>
+                            <li>Complete <strong style="color: var(--danger-red);">system control</strong></li>
+                            <li><strong style="color: var(--danger-red);">Full compromise</strong> of infrastructure
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"Measure the wound before it bleeds."</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="6">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 7: Ethical Importance -->
+                <section class="theory-section" id="section7">
+                    <h2 class="section-title">Ethical Importance</h2>
+
+                    <div class="ethical-block">
+                        <p class="ethical-quote">
+                            > Vulnerability Hunting is not destruction.<br>
+                            It is prevention. It is protection. It is digital responsibility.
+                        </p>
+
+                        <ul class="ethical-points">
+                            <li><strong>Used by security teams</strong><br>Professional defense</li>
+                            <li><strong>Improves system strength</strong><br>Proactive hardening</li>
+                            <li><strong>Prevents real-world attacks</strong><br>Saves organizations</li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">"The true warrior defends, not destroys."</p>
+                    </div>
+
+                    <!-- Immersion Block -->
+                    <div class="immersion-block">
+                        <p class="immersion-text">
+                            > Knowledge has revealed the cracks in the armor.<br>
+                            The hunt begins when courage meets discipline.
+                        </p>
+                        <a href="lab-vulnerability.html" class="lab-button">
+                            <i class="fas fa-flask"></i> ENTER VULNERABILITY LAB
+                        </a>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="7">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Logic
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.theory-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const sectionId = item.dataset.section;
+
+                // Update active nav
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                // Show section
+                sections.forEach(sec => sec.classList.remove('visible'));
+                document.getElementById(sectionId).classList.add('visible');
+
+                // Play sound
+                if (window.parent && window.parent.soundManager) {
+                    window.parent.soundManager.playSFX('page_flip');
+                }
+            });
+        });
+
+        // Mark as Learned Logic
+        const learnedBtns = document.querySelectorAll('.mark-learned-btn');
+        let completedSections = JSON.parse(localStorage.getItem('completedSections_module3')) || [];
+
+        learnedBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sectionId = btn.dataset.section;
+
+                if (!completedSections.includes(sectionId)) {
+                    completedSections.push(sectionId);
+                    localStorage.setItem('completedSections_module3', JSON.stringify(completedSections));
+
+                    // Play success sound
+                    if (window.parent && window.parent.soundManager) {
+                        window.parent.soundManager.playSFX('success');
+                    }
+
+                    btn.innerHTML = '<i class="fas fa-check-double"></i> Learned';
+                    btn.style.background = 'var(--primary)';
+                    btn.style.color = '#000';
+                }
+            });
+
+            // Init state
+            if (completedSections.includes(btn.dataset.section)) {
+                btn.innerHTML = '<i class="fas fa-check-double"></i> Learned';
+                btn.style.background = 'var(--primary)';
+                btn.style.color = '#000';
+            }
+        });
+
+        // Init Audio
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.parent && window.parent.soundManager) {
+                window.parent.soundManager.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+            }
+        });
+
+        // Save current module to localStorage when page loads
+        localStorage.setItem('lastSelectedModule', '3');
+        console.log('Module 3: localStorage set to', localStorage.getItem('lastSelectedModule'));
+    </script>
+</body>
+
+</html>

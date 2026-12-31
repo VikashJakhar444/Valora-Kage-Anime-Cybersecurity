@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow Scan Simulation | Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C9A961;
+            --recon-green: #00FF64;
+            --bg-dark: #050505;
+            --glass: rgba(10, 20, 15, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #E8E8E8;
+            font-family: 'Rajdhani', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Background Effects --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0a1510 0%, #000 100%);
+        }
+
+        .radar-grid {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150vw;
+            height: 150vw;
+            background:
+                linear-gradient(rgba(0, 255, 100, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 100, 0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+            border-radius: 50%;
+            animation: radarRotate 120s linear infinite;
+            opacity: 0.2;
+        }
+
+        @keyframes radarRotate {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .scan-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0, 255, 100, 0.02) 50%, transparent 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /* --- UI Layout --- */
+        .lab-header {
+            padding: 1.5rem 2rem;
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 1px solid var(--recon-green);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lab-title {
+            font-family: 'Cinzel', serif;
+            color: var(--recon-green);
+            font-size: 1.5rem;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 10px rgba(0, 255, 100, 0.5);
+        }
+
+        .back-btn {
+            color: var(--primary);
+            text-decoration: none;
+            border: 1px solid var(--primary);
+            padding: 0.5rem 1.5rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .lab-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .lab-sidebar {
+            background: var(--glass);
+            border: 1px solid rgba(0, 255, 100, 0.2);
+            padding: 1.5rem;
+        }
+
+        .task-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .task-item {
+            margin-bottom: 1rem;
+            padding: 0.8rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #333;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .task-item.active {
+            border-left-color: var(--recon-green);
+            color: #fff;
+            background: rgba(0, 255, 100, 0.05);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Terminal Area */
+        .terminal-wrapper {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--recon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: rgba(0, 255, 100, 0.1);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            color: var(--recon-green);
+            border-bottom: 1px solid rgba(0, 255, 100, 0.3);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .terminal-screen {
+            flex: 1;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            color: var(--recon-green);
+            overflow-y: auto;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .terminal-input-area {
+            padding: 1rem;
+            background: rgba(0, 20, 10, 0.95);
+            border-top: 1px solid rgba(0, 255, 100, 0.3);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .prompt {
+            color: var(--recon-green);
+            font-weight: bold;
+        }
+
+        .cmd-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .scan-btn {
+            background: var(--recon-green);
+            color: #000;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .scan-btn:hover {
+            background: #fff;
+        }
+
+        /* Animations */
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--recon-green);
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        .success-msg {
+            color: #000;
+            background: var(--recon-green);
+            padding: 2px 5px;
+            font-weight: bold;
+        }
+
+        .error-msg {
+            color: #ff3333;
+        }
+
+        /* XP Notification */
+        .xp-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--primary);
+            padding: 1rem 2rem;
+            color: var(--primary);
+            transform: translateX(200%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.4);
+            text-align: center;
+        }
+
+        .xp-popup.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-container">
+        <div class="radar-grid"></div>
+        <div class="scan-overlay"></div>
+    </div>
+
+    <header class="lab-header">
+        <div class="lab-title"><i class="fas fa-radar"></i> SHADOW SCAN SIMULATION</div>
+        <a href="theory-module-2.html" class="back-btn">Exit Lab</a>
+    </header>
+
+    <div class="lab-container">
+        <aside class="lab-sidebar">
+            <h3 style="color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 0.5rem;">MISSION OBJECTIVES
+            </h3>
+            <ul class="task-list">
+                <li class="task-item active" id="task1">
+                    <i class="far fa-circle"></i> Target: shadowcorp.net
+                </li>
+                <li class="task-item" id="task2">
+                    <i class="far fa-circle"></i> Identify IP Address
+                </li>
+                <li class="task-item" id="task3">
+                    <i class="far fa-circle"></i> Scan Open Ports
+                </li>
+                <li class="task-item" id="task4">
+                    <i class="far fa-circle"></i> Analyze Vulnerabilities
+                </li>
+            </ul>
+
+            <div style="margin-top: 2rem; font-size: 0.8rem; color: #666;">
+                <p>STATUS: <span style="color: var(--recon-green);">CONNECTED</span></p>
+                <p>ENCRYPTION: <span style="color: var(--recon-green);">AES-256</span></p>
+            </div>
+        </aside>
+
+        <main class="terminal-wrapper">
+            <div class="terminal-header">
+                <span>SHADOW_OS v2.0 // RECON_MODULE</span>
+                <span>SECURE CONNECTION</span>
+            </div>
+            <div class="terminal-screen" id="terminalOutput">
+                <div>> INITIALIZING SHADOW RECON PROTOCOL...</div>
+                <div>> CONNECTED TO PROXY CHAIN.</div>
+                <div>> READY FOR TARGET INPUT.</div>
+                <br>
+                <div style="color: #888;">Type the target domain to begin scanning.</div>
+                <br>
+            </div>
+            <div class="terminal-input-area">
+                <span class="prompt">shadow@user:~$</span>
+                <input type="text" class="cmd-input" id="cmdInput" placeholder="Enter command or target..." autofocus>
+                <button class="scan-btn" id="executeBtn">EXECUTE</button>
+            </div>
+        </main>
+    </div>
+
+    <div class="xp-popup" id="xpPopup">
+        <div style="font-size: 1.5rem; font-weight: bold;">+25 XP</div>
+        <div style="font-size: 0.9rem;">RECONNAISSANCE COMPLETE</div>
+    </div>
+
+    <script>
+        const terminalOutput = document.getElementById('terminalOutput');
+        const cmdInput = document.getElementById('cmdInput');
+        const executeBtn = document.getElementById('executeBtn');
+        const xpPopup = document.getElementById('xpPopup');
+
+        let currentStep = 0;
+        const targetDomain = "shadowcorp.net";
+
+        function addToTerminal(text, isCommand = false) {
+            const div = document.createElement('div');
+            if (isCommand) {
+                div.innerHTML = `<span class="prompt">shadow@user:~$</span> ${text}`;
+            } else {
+                div.innerHTML = text;
+            }
+            terminalOutput.appendChild(div);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        function updateTask(taskId) {
+            const task = document.getElementById(taskId);
+            if (task) {
+                task.classList.remove('active');
+                task.classList.add('completed');
+                task.querySelector('i').className = 'fas fa-check-circle';
+
+                // Activate next task
+                const nextId = 'task' + (parseInt(taskId.replace('task', '')) + 1);
+                const nextTask = document.getElementById(nextId);
+                if (nextTask) nextTask.classList.add('active');
+            }
+        }
+
+        function runScan(target) {
+            if (target.toLowerCase() !== targetDomain) {
+                addToTerminal(`<span class="error-msg">ERROR: Invalid target. Mission target is ${targetDomain}</span>`);
+                return;
+            }
+
+            updateTask('task1');
+            cmdInput.disabled = true;
+            executeBtn.disabled = true;
+
+            const sequence = [
+                { text: `> RESOLVING ${target}...`, delay: 500 },
+                { text: `> IP ADDRESS FOUND: <span style="color:#fff">192.168.1.105</span>`, delay: 1500, action: () => updateTask('task2') },
+                { text: `> INITIATING PORT SCAN...`, delay: 2000 },
+                { text: `> [21/tcp]  FTP      CLOSED`, delay: 2500 },
+                { text: `> [22/tcp]  SSH      FILTERED`, delay: 2800 },
+                { text: `> [80/tcp]  HTTP     <span class="success-msg">OPEN</span>`, delay: 3200 },
+                { text: `> [443/tcp] HTTPS    <span class="success-msg">OPEN</span>`, delay: 3500 },
+                { text: `> [3306/tcp] MYSQL   <span class="success-msg">OPEN</span>`, delay: 3800, action: () => updateTask('task3') },
+                { text: `> OS DETECTION: LINUX KERNEL 5.4`, delay: 4500 },
+                {
+                    text: `> VULNERABILITY ANALYSIS COMPLETE.`, delay: 5000, action: () => {
+                        updateTask('task4');
+                        showXP();
+                        cmdInput.disabled = false;
+                        executeBtn.disabled = false;
+                        cmdInput.focus();
+                    }
+                }
+            ];
+
+            let totalDelay = 0;
+            sequence.forEach(step => {
+                setTimeout(() => {
+                    addToTerminal(step.text);
+                    if (step.action) step.action();
+
+                    // Play typing sound if available
+                    if (window.parent && window.parent.soundManager) {
+                        // window.parent.soundManager.playSFX('typing'); // If we had one
+                    }
+                }, step.delay);
+            });
+        }
+
+        function showXP() {
+            xpPopup.classList.add('show');
+            if (window.parent && window.parent.soundManager) {
+                window.parent.soundManager.playSFX('section_unlock');
+            }
+            setTimeout(() => {
+                xpPopup.classList.remove('show');
+            }, 3000);
+        }
+
+        executeBtn.addEventListener('click', () => {
+            const cmd = cmdInput.value.trim();
+            if (cmd) {
+                addToTerminal(cmd, true);
+                cmdInput.value = '';
+
+                if (cmd.includes('scan') || cmd === targetDomain || cmd.includes('nmap')) {
+                    runScan(targetDomain);
+                } else {
+                    addToTerminal(`> Command not recognized. Try entering the target domain.`);
+                }
+            }
+        });
+
+        cmdInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                executeBtn.click();
+            }
+        });
+
+        // Init Audio
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.parent && window.parent.soundManager) {
+                // Play a more tech/ambient sound if available, or just wind
+                window.parent.soundManager.playAmbientBGM('music/wind-flow.mp3', true, 0.5);
+            }
+        });
+    </script>
+</body>
+
+</html>

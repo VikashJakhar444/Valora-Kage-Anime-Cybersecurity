@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Training Dashboard - Valora Kage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #050505;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+        }
+
+        /* --- Layers (Atmosphere) --- */
+
+        /* 1. Static Background */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('images/cybertrainingdashboard.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -10;
+            opacity: 0;
+            animation: backgroundFadeIn 1s ease-out 0.3s forwards;
+        }
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes backgroundFadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 2. Fog Layer */
+        .fog-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                    rgba(10, 10, 20, 0) 0%,
+                    rgba(100, 100, 120, 0.1) 25%,
+                    rgba(10, 10, 20, 0) 50%,
+                    rgba(100, 100, 120, 0.1) 75%,
+                    rgba(10, 10, 20, 0) 100%);
+            z-index: -9;
+            opacity: 0.2;
+            filter: blur(20px);
+            animation: fogMove 60s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fogMove {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* 3. Lighting & Vignette */
+        .lighting-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -8;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at center, transparent 30%, rgba(0, 0, 0, 0.8) 100%),
+                linear-gradient(90deg, rgba(40, 20, 60, 0.3) 0%, transparent 60%),
+                radial-gradient(circle at 50% 50%, rgba(201, 169, 97, 0.05) 0%, transparent 40%);
+        }
+
+        /* 4. Particles Container */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -7;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        .particle.ember {
+            background: #FF8C00;
+            box-shadow: 0 0 4px #FF4500;
+        }
+
+        .particle.data-dust {
+            background: #00FFFF;
+            box-shadow: 0 0 2px #E0FFFF;
+            border-radius: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: var(--max-opacity);
+            }
+
+            90% {
+                opacity: var(--max-opacity);
+            }
+
+            100% {
+                transform: translateY(-10vh) translateX(var(--drift-x)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* --- Main Layout --- */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUpFadeIn 0.8s ease-out 0.5s forwards;
+        }
+
+        @keyframes slideUpFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Top Bar (Status Strip) */
+        .status-strip {
+            height: 70px;
+            background: rgba(10, 10, 15, 0.8);
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .cyber-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: #C9A961;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-shadow: 0 0 5px rgba(201, 169, 97, 0.5);
+        }
+
+        .rank-badge {
+            background: rgba(201, 169, 97, 0.1);
+            border: 1px solid #C9A961;
+            padding: 0.3rem 1rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #E8E8E8;
+            position: relative;
+        }
+
+        .rank-badge::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            pointer-events: none;
+        }
+
+        .level-info {
+            font-size: 1.1rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .xp-container {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .xp-bar-wrapper {
+            width: 150px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .xp-fill {
+            width: 0%;
+            height: 100%;
+            background: #C9A961;
+            box-shadow: 0 0 10px rgba(201, 169, 97, 0.5);
+            transition: width 1s ease-out;
+            animation: xpPulse 2s ease-in-out 1.5s 1;
+        }
+
+        @keyframes xpPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(201, 169, 97, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(201, 169, 97, 1),
+                    0 0 40px rgba(201, 169, 97, 0.6);
+            }
+        }
+
+        .xp-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .motto-text {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: rgba(232, 232, 232, 0.5);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-style: italic;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            overflow: hidden;
+        }
+
+        /* Common Panel Styles */
+        .panel {
+            background: rgba(15, 15, 20, 0.75);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(201, 169, 97, 0.25);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(201, 169, 97, 0.1);
+        }
+
+        .panel-header {
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid rgba(201, 169, 97, 0.3);
+            font-family: 'Cinzel', serif;
+            color: #C9A961;
+            font-size: 1.1rem;
+            letter-spacing: 0.15em;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(201, 169, 97, 0.5);
+            font-weight: 600;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        /* Left Panel - Progression Map */
+        .progression-list {
+            list-style: none;
+            position: relative;
+        }
+
+        .progression-list::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: rgba(201, 169, 97, 0.2);
+            z-index: 0;
+        }
+
+        .progression-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+            padding-left: 40px;
+            z-index: 1;
+            cursor: default;
+        }
+
+        .progression-node {
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 20px;
+            height: 20px;
+            background: #000;
+            border: 2px solid rgba(201, 169, 97, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #C9A961;
+            transition: all 0.3s ease;
+        }
+
+        .progression-item.completed .progression-node {
+            background: #C9A961;
+            color: #000;
+            border-color: #C9A961;
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.6),
+                0 0 30px rgba(201, 169, 97, 0.3);
+            animation: completedPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes completedPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(201, 169, 97, 0.6),
+                    0 0 30px rgba(201, 169, 97, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(201, 169, 97, 0.8),
+                    0 0 40px rgba(201, 169, 97, 0.4);
+            }
+        }
+
+        .progression-item.locked .progression-node {
+            border-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .progression-name {
+            font-size: 1rem;
+            color: #E8E8E8;
+            transition: color 0.3s ease;
+        }
+
+        .progression-item.locked .progression-name {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .progression-item.locked:hover .progression-name {
+            color: #8B0000;
+        }
+
+        .progression-item.locked:hover::after {
+            content: attr(data-hover);
+            position: absolute;
+            left: 40px;
+            /* Align with text content */
+            top: 100%;
+            /* Position below the item */
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid #8B0000;
+            color: #fff;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 1000;
+            pointer-events: none;
+            animation: fadeIn 0.2s ease-out;
+            margin-top: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Center Zone - Module */
+        .module-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(201, 169, 97, 0.4);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(201, 169, 97, 0.1);
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #C9A961;
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.4);
+        }
+
+        .module-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(201, 169, 97, 0.3);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .module-status {
+            font-size: 0.9rem;
+            color: #C9A961;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 2rem;
+            display: inline-block;
+            border: 2px solid rgba(201, 169, 97, 0.5);
+            padding: 0.3rem 1rem;
+            background: rgba(201, 169, 97, 0.1);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.3),
+                inset 0 1px 0 rgba(201, 169, 97, 0.2);
+            font-weight: 600;
+        }
+
+        .module-list {
+            list-style: none;
+            margin-bottom: 2.5rem;
+        }
+
+        .module-list li {
+            padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(232, 232, 232, 0.9);
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .module-list li:hover {
+            color: #fff;
+            padding-left: 0.5rem;
+            background: rgba(201, 169, 97, 0.05);
+        }
+
+        .module-list li i {
+            margin-right: 1rem;
+            color: #C9A961;
+            font-size: 0.8rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-description {
+            font-size: 0.75rem;
+            color: rgba(201, 169, 97, 0.6);
+            font-style: italic;
+            letter-spacing: 0.05em;
+            text-align: center;
+        }
+
+        .cyber-btn {
+            padding: 1rem 2rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: #C9A961;
+            color: #000;
+            border: 1px solid #C9A961;
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #fff;
+            box-shadow: 0 0 25px rgba(201, 169, 97, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #C9A961;
+            border: 1px solid rgba(201, 169, 97, 0.5);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(201, 169, 97, 0.1);
+            border-color: #C9A961;
+        }
+
+        /* Right Panel - Tools */
+        .tool-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .tool-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .tool-item:hover {
+            border-color: rgba(201, 169, 97, 0.5);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(-2px);
+        }
+
+        .tool-name {
+            font-size: 0.95rem;
+            color: #E8E8E8;
+        }
+
+        .tool-icon {
+            color: rgba(201, 169, 97, 0.6);
+        }
+
+        .forge-btn-container {
+            margin-top: auto;
+            padding-top: 1.5rem;
+        }
+
+        .btn-forge {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(10, 10, 15, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-forge:hover {
+            border-color: #C9A961;
+            color: #C9A961;
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.1);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(201, 169, 97, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(201, 169, 97, 0.5);
+        }
+
+        /* Page Loader */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100000;
+            animation: fadeOutLoader 0.5s ease-out 0.3s forwards;
+            pointer-events: none;
+        }
+
+        @keyframes fadeOutLoader {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+            }
+
+            .left-panel,
+            .right-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Page Loader -->
+    <div class="page-loader"></div>
+
+    <!-- Atmosphere Layers -->
+    <div class="background-container"></div>
+    <div class="fog-layer"></div>
+    <div class="particles-container" id="particlesContainer"></div>
+    <div class="lighting-layer"></div>
+
+    <div class="app-container">
+        <!-- Top Bar -->
+        <header class="status-strip">
+            <div class="profile-section">
+                <div class="cyber-name" id="displayCyberName">WARRIOR</div>
+                <div class="rank-badge" id="displayRank">NOVICE</div>
+                <div class="level-info">LVL: 01</div>
+                <div class="xp-container">
+                    <div class="xp-bar-wrapper">
+                        <div class="xp-fill" style="width: 0%;"></div>
+                    </div>
+                    <span class="xp-text">0/100 XP</span>
+                </div>
+            </div>
+            <div class="motto-text">Discipline creates dominance.</div>
+        </header>
+
+        <!-- Main Grid -->
+        <div class="dashboard-grid">
+
+            <!-- Left Panel: Progression Map -->
+            <aside class="panel left-panel">
+                <div class="panel-header">Path of Shadows</div>
+                <div class="panel-content">
+                    <ul class="progression-list">
+                        <li class="progression-item completed" onclick="selectModule(1)" style="cursor: pointer;">
+                            <div class="progression-node"><i class="fas fa-check"></i></div>
+                            <div class="progression-name">Foundation of Shadow</div>
+                        </li>
+                        <li class="progression-item" onclick="selectModule(2)" style="cursor: pointer;">
+                            <div class="progression-node"><i class="fas fa-unlock"></i></div>
+                            <div class="progression-name">Network Reconnaissance</div>
+                        </li>
+                        <li class="progression-item" onclick="selectModule(3)" style="cursor: pointer;">
+                            <div class="progression-node"><i class="fas fa-unlock"></i></div>
+                            <div class="progression-name">Vulnerability Hunting</div>
+                        </li>
+                        <li class="progression-item" onclick="selectModule(4)" style="cursor: pointer;">
+                            <div class="progression-node"><i class="fas fa-unlock"></i></div>
+                            <div class="progression-name">Exploitation Tactics</div>
+
+                        </li>
+                        <li class="progression-item" onclick="selectModule(5)" style="cursor: pointer;">
+                            <div class="progression-node"><i class="fas fa-unlock"></i></div>
+                            <div class="progression-name">Defense & Countermeasures</div>
+                        </li>
+                    </ul>
+                    <div style="padding: 1rem; border-top: 1px solid rgba(201, 169, 97, 0.2); margin-top: 1rem;">
+                        <button id="nextModuleBtn" class="cyber-btn btn-secondary"
+                            style="width: 100%; padding: 0.8rem;">
+                            <i class="fas fa-arrow-right" style="margin-right: 8px;"></i> Next Module
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center Zone: Main Path -->
+            <main class="center-zone">
+                <div class="module-card">
+                    <h2 class="module-title">MODULE 1: FOUNDATION OF SHADOWS</h2>
+                    <div class="module-status">UNLOCKED</div>
+
+                    <ul class="module-list">
+                        <li><i class="fas fa-terminal"></i> 1. Introduction to Cyber Security</li>
+                        <li><i class="fas fa-user-secret"></i> 2. Types of Hackers</li>
+                        <li><i class="fas fa-shield-alt"></i> 3. CIA Triad</li>
+                        <li><i class="fas fa-network-wired"></i> 4. Networking Basics</li>
+                        <li><i class="fas fa-microscope"></i> 5. Lab: Simple Recon Simulation</li>
+                    </ul>
+
+                    <div class="action-buttons">
+                        <div class="btn-wrapper">
+                            <button class="cyber-btn btn-primary">
+                                <i class="fas fa-play" style="margin-right: 8px;"></i> Start Training
+                            </button>
+                            <div class="btn-description">? Guided cinematic path</div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <button class="cyber-btn btn-secondary" id="viewTheoryBtn">
+                                <i class="fas fa-scroll" style="margin-right: 8px;"></i> View Theory
+                            </button>
+                            <div class="btn-description">? Pure knowledge access</div>
+                        </div>
+                        <div class="btn-wrapper">
+                            <button class="cyber-btn btn-secondary">
+                                <i class="fas fa-flask" style="margin-right: 8px;"></i> Enter Lab
+                            </button>
+                            <div class="btn-description">? Hands-on combat zone</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Quick Tools -->
+            <aside class="panel right-panel">
+                <div class="panel-header">Quick Tools</div>
+                <div class="panel-content" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="tool-list">
+                        <div class="tool-item">
+                            <span class="tool-name">IP Tracker</span>
+                            <i class="fas fa-globe tool-icon"></i>
+                        </div>
+                        <div class="tool-item">
+                            <span class="tool-name">Port Scanner</span>
+                            <i class="fas fa-ethernet tool-icon"></i>
+                        </div>
+                        <div class="tool-item">
+                            <span class="tool-name">Hash Generator</span>
+                            <i class="fas fa-fingerprint tool-icon"></i>
+                        </div>
+                        <div class="tool-item">
+                            <span class="tool-name">Whois Lookup</span>
+                            <i class="fas fa-search tool-icon"></i>
+                        </div>
+                        <div class="tool-item">
+                            <span class="tool-name">Payload Encoder</span>
+                            <i class="fas fa-code tool-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="forge-btn-container">
+                        <button class="btn-forge">
+                            <i class="fas fa-cog"></i> Open Tool Forge
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <script>
+        // Module Data Configuration
+        const moduleData = {
+            1: {
+                title: "MODULE 1: FOUNDATION OF SHADOWS",
+                status: "COMPLETED",
+                list: [
+                    "1. Introduction to Cyber Security",
+                    "2. Types of Hackers",
+                    "3. CIA Triad",
+                    "4. Networking Basics",
+                    "5. Lab: Simple Recon Simulation"
+                ],
+                buttons: [
+                    { text: "START TRAINING", icon: "play", class: "btn-primary", link: "training-module-1.html", desc: "? Guided cinematic path" },
+                    { text: "VIEW THEORY", icon: "scroll", class: "btn-secondary", link: "theory-module-1.html", desc: "? Pure knowledge access" },
+                    { text: "ENTER LAB", icon: "flask", class: "btn-secondary", link: "lab-placeholder.html", desc: "? Hands-on combat zone" }
+                ]
+            },
+            2: {
+                title: "MODULE 2: NETWORK RECONNAISSANCE",
+                status: "UNLOCKED",
+                list: [
+                    "1. What is Reconnaissance",
+                    "2. Types of Recon",
+                    "3. Footprinting Techniques",
+                    "4. Scanning Methods",
+                    "5. Tools of the Shadow",
+                    "6. Real Recon Scenario"
+                ],
+                buttons: [
+                    { text: "START RECON", icon: "play", class: "btn-primary", link: "training-module-2.html", desc: "? Begin operation" },
+                    { text: "VIEW THEORY", icon: "scroll", class: "btn-secondary", link: "theory-module-2.html", desc: "? Pure knowledge access" },
+                    { text: "ENTER RECON LAB", icon: "flask", class: "btn-secondary", link: "lab-placeholder.html", desc: "? Hands-on combat zone" }
+                ]
+            },
+            3: {
+                title: "MODULE 3: VULNERABILITY HUNTING",
+                status: "UNLOCKED",
+                list: [
+                    "1. What is a Vulnerability",
+                    "2. Threat vs Vulnerability vs Exploit",
+                    "3. Types of Vulnerabilities",
+                    "4. Vulnerability Assessment Process",
+                    "5. Scanning Tools & Risk Levels",
+                    "6. Ethical Importance",
+                    "7. Lab: Shadow Scan Protocol"
+                ],
+                buttons: [
+                    { text: "START HUNT", icon: "play", class: "btn-primary", link: "training-module-3.html", desc: "? Begin shadow scan" },
+                    { text: "VIEW THEORY", icon: "scroll", class: "btn-secondary", link: "theory-module-3.html", desc: "? Pure knowledge access" },
+                    { text: "ENTER VULN LAB", icon: "flask", class: "btn-secondary", link: "lab-placeholder.html", desc: "? Hands-on combat zone" }
+                ]
+            },
+            4: {
+                title: "MODULE 4: EXPLOITATION TACTICS",
+                status: "UNLOCKED",
+                list: [
+                    "1. What is Exploitation",
+                    "2. Types of Exploits",
+                    "3. Exploit Lifecycle",
+                    "4. Core Concepts",
+                    "5. Exploitation Tools",
+                    "6. Impact Analysis",
+                    "7. Ethics & Discipline",
+                    "8. Lab: Shadow Breach Sim"
+                ],
+                buttons: [
+                    { text: "START EXPLOIT", icon: "play", class: "btn-primary", link: "training-module-4.html", desc: "? Begin operation" },
+                    { text: "VIEW THEORY", icon: "scroll", class: "btn-secondary", link: "theory-module-4.html", desc: "? Pure knowledge access" },
+                    { text: "ENTER EXPLOIT LAB", icon: "flask", class: "btn-secondary", link: "lab-placeholder.html", desc: "? Hands-on combat zone" }
+                ]
+            },
+            5: {
+                title: "MODULE 5: DEFENSIVE SECURITY",
+                status: "UNLOCKED",
+                list: [
+                    "1. Defensive Mindset",
+                    "2. Defense Layers",
+                    "3. System Hardening",
+                    "4. Detection Techniques",
+                    "5. Incident Response",
+                    "6. Countermeasures",
+                    "7. Red vs Blue Team",
+                    "8. Lab: Fortress Defense"
+                ],
+                buttons: [
+                    { text: "START DEFENSE", icon: "play", class: "btn-primary", link: "training-module-5.html", desc: "? Begin fortress training" },
+                    { text: "VIEW THEORY", icon: "scroll", class: "btn-secondary", link: "theory-module-5.html", desc: "? Pure knowledge access" },
+                    { text: "ENTER DEFENSE LAB", icon: "flask", class: "btn-secondary", link: "lab-placeholder.html", desc: "? Hands-on defense zone" }
+                ]
+            }
+        };
+
+        // Core Dashboard Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Initialize User Info
+            const userName = localStorage.getItem('cyberName') || 'Warrior';
+            const userLevel = localStorage.getItem('cyberLevel') || 'Novice';
+
+            const nameEl = document.getElementById('displayCyberName');
+            const rankEl = document.getElementById('displayRank');
+
+            if (nameEl) nameEl.textContent = userName;
+            if (rankEl) rankEl.textContent = userLevel;
+
+            // 2. Initialize Particles
+            initParticles();
+
+            // 3. Determine Module to Load (URL > LocalStorage > Default 1)
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlModule = urlParams.get('module');
+            const lastModule = localStorage.getItem('lastSelectedModule');
+
+            let moduleToLoad = 1; // Default
+
+            if (urlModule) {
+                moduleToLoad = parseInt(urlModule);
+                console.log('Loading from URL:', moduleToLoad);
+            } else if (lastModule) {
+                moduleToLoad = parseInt(lastModule);
+                console.log('Loading from LocalStorage:', moduleToLoad);
+            }
+
+            // Validate module range
+            if (isNaN(moduleToLoad) || moduleToLoad < 1 || moduleToLoad > 5) {
+                moduleToLoad = 1;
+            }
+
+            // Load the module
+            selectModule(moduleToLoad);
+        });
+
+        function selectModule(moduleId) {
+            const data = moduleData[moduleId];
+            if (!data) return;
+
+            // Save state
+            localStorage.setItem('lastSelectedModule', moduleId);
+
+            // Update UI - Title & Status
+            const titleEl = document.querySelector('.module-title');
+            const statusEl = document.querySelector('.module-status');
+
+            if (titleEl) {
+                // Add fade effect
+                titleEl.style.opacity = '0';
+                setTimeout(() => {
+                    titleEl.textContent = data.title;
+                    titleEl.style.opacity = '1';
+                }, 200);
+            }
+            if (statusEl) statusEl.textContent = data.status;
+
+            // Update Progression Map (Sidebar)
+            document.querySelectorAll('.progression-item').forEach((item, index) => {
+                // Reset classes
+                item.classList.remove('active-module');
+                // Add active class if it matches (index is 0-based, moduleId is 1-based)
+                if (index + 1 === moduleId) {
+                    item.style.borderLeft = "3px solid #C9A961";
+                    item.style.background = "rgba(201, 169, 97, 0.1)";
+                } else {
+                    item.style.borderLeft = "none";
+                    item.style.background = "transparent";
+                }
+            });
+
+            // Update List
+            const listEl = document.querySelector('.module-list');
+            if (listEl) {
+                listEl.innerHTML = '';
+                data.list.forEach((item, index) => {
+                    const li = document.createElement('li');
+                    li.style.animation = `fadeIn 0.3s ease-out ${index * 0.1}s forwards`;
+                    li.style.opacity = '0';
+                    li.innerHTML = `<i class="fas fa-terminal"></i> ${item}`;
+                    listEl.appendChild(li);
+                });
+            }
+
+            // Update Buttons
+            const btnContainer = document.querySelector('.action-buttons');
+            if (btnContainer) {
+                btnContainer.innerHTML = '';
+                data.buttons.forEach(btn => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'btn-wrapper';
+
+                    const button = document.createElement('button');
+                    button.className = `cyber-btn ${btn.class}`;
+                    button.innerHTML = `<i class="fas fa-${btn.icon}" style="margin-right: 8px;"></i> ${btn.text}`;
+
+                    button.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if (btn.link !== "#") {
+                            // Sound effect
+                            // if (window.parent && window.parent.soundManager) window.parent.soundManager.playSFX('ui_click');
+
+                            // Navigation
+                            setTimeout(() => {
+                                window.location.href = btn.link;
+                            }, 150);
+                        }
+                    });
+
+                    const desc = document.createElement('div');
+                    desc.className = 'btn-description';
+                    desc.textContent = btn.desc;
+
+                    wrapper.appendChild(button);
+                    wrapper.appendChild(desc);
+                    btnContainer.appendChild(wrapper);
+                });
+            }
+
+            // Update Next Module Button
+            updateNextModuleButton(moduleId);
+        }
+
+        function updateNextModuleButton(moduleId) {
+            const nextBtn = document.getElementById('nextModuleBtn');
+            if (!nextBtn) return;
+
+            const nextModuleId = moduleId + 1;
+
+            if (nextModuleId <= 5) {
+                nextBtn.style.display = 'block';
+                nextBtn.onclick = () => selectModule(nextModuleId);
+            } else {
+                nextBtn.style.display = 'none';
+            }
+        }
+
+        function initParticles() {
+            const container = document.getElementById('particlesContainer');
+            if (!container) return;
+
+            const particleCount = 60;
+            for (let i = 0; i < particleCount; i++) {
+                createParticle(container);
+            }
+        }
+
+        function createParticle(container) {
+            const particle = document.createElement('div');
+            const isEmber = Math.random() > 0.6;
+
+            particle.classList.add('particle');
+            particle.classList.add(isEmber ? 'ember' : 'data-dust');
+
+            const size = Math.random() * 3 + 1 + 'px';
+            const left = Math.random() * 100 + '%';
+            const duration = Math.random() * 15 + 10 + 's';
+            const driftX = (Math.random() - 0.5) * 200 + 'px';
+            const maxOpacity = Math.random() * 0.5 + 0.2;
+
+            particle.style.width = size;
+            particle.style.height = size;
+            particle.style.left = left;
+            particle.style.animationDuration = duration;
+            particle.style.animationDelay = `-${Math.random() * 20}s`;
+            particle.style.setProperty('--drift-x', driftX);
+            particle.style.setProperty('--max-opacity', maxOpacity);
+
+            container.appendChild(particle);
+        }
+
+
+        // IP TRACKER INTEGRATION
+        function openIPTracker() {
+            window.location.href = 'tools-educational/ip-tracker.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const toolItems = document.querySelectorAll('.tool-item');
+            toolItems.forEach(item => {
+                const toolName = item.querySelector('.tool-name');
+                if (toolName && toolName.textContent.trim() === 'IP Tracker') {
+                    item.style.cursor = 'pointer';
+                    item.onclick = openIPTracker;
+                }
+            });
+        });    </script>
+</body>
+
+</html>

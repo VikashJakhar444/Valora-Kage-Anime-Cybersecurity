@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 1: Foundation of Shadows - Valora Academy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #C9A961;
+            --secondary: #1a1a1a;
+            --accent: #8B0000;
+            --text: #E8E8E8;
+            --glass: rgba(10, 10, 10, 0.8);
+            --recon-green: #00ff64;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            min-height: 100vh;
+            background: #050505;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Background Effects --- */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('images/dashboard-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        .background-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .mist-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0%, transparent 50%, rgba(255, 255, 255, 0.03) 100%);
+            animation: mistFloat 20s ease-in-out infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes mistFloat {
+
+            0%,
+            100% {
+                opacity: 0.3;
+                transform: translateX(0) translateY(0);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: translateX(20px) translateY(-20px);
+            }
+        }
+
+        .kanji-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .kanji-symbol {
+            position: absolute;
+            font-family: serif;
+            font-size: 8rem;
+            color: rgba(201, 169, 97, 0.08);
+            animation: kanjiRotate 60s linear infinite;
+            text-shadow: 0 0 30px rgba(201, 169, 97, 0.2);
+        }
+
+        @keyframes kanjiRotate {
+            0% {
+                transform: rotate(0deg);
+                opacity: 0.05;
+            }
+
+            50% {
+                opacity: 0.12;
+            }
+
+            100% {
+                transform: rotate(360deg);
+                opacity: 0.05;
+            }
+        }
+
+        .vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 0 200px rgba(0, 0, 0, 0.9);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Layout & Header --- */
+        .theory-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .theory-header {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-bottom: 2px solid rgba(201, 169, 97, 0.3);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+            position: relative;
+        }
+
+        .header-content {
+            /* position: relative; REMOVED to allow back button to position relative to header */
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .module-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(201, 169, 97, 0.6), 0 2px 10px rgba(0, 0, 0, 0.8);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .module-subtitle {
+            font-size: 1.1rem;
+            color: #C9A961;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .module-quote {
+            font-family: 'Cinzel', serif;
+            font-style: italic;
+            color: rgba(201, 169, 97, 0.9);
+            font-size: 1rem;
+            letter-spacing: 0.05em;
+            padding: 0;
+            margin-top: 0;
+        }
+
+        .back-button {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 2px solid #C9A961;
+            color: #C9A961;
+            text-decoration: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-button:hover {
+            background: rgba(201, 169, 97, 0.1);
+            border-color: #C9A961;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.2);
+            transform: translateX(-2px);
+        }
+
+        .theory-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* --- Navigation --- */
+        .theory-nav {
+            background: var(--glass);
+            border-right: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+            overflow-y: auto;
+            border-radius: 0 10px 10px 0;
+            height: calc(100vh - 250px);
+            position: sticky;
+            top: 2rem;
+        }
+
+        .nav-title {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item:hover {
+            border-color: rgba(201, 169, 97, 0.4);
+            background: rgba(201, 169, 97, 0.05);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            border-color: var(--primary);
+            background: rgba(201, 169, 97, 0.1);
+            box-shadow: 0 0 15px rgba(201, 169, 97, 0.1);
+        }
+
+        .nav-item-number {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nav-item-text {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* --- Content Area --- */
+        .theory-content {
+            padding: 0 2rem 2rem 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .theory-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            margin-bottom: 4rem;
+        }
+
+        .theory-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--primary);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        .concept-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .concept-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .concept-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .concept-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(232, 232, 232, 0.9);
+        }
+
+        .shadow-example {
+            background: linear-gradient(90deg, rgba(139, 0, 0, 0.1) 0%, transparent 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+        }
+
+        .example-title {
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        /* --- Module 1 Specific Styles --- */
+        .core-elements {
+            margin-bottom: 2rem;
+        }
+
+        .elements-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .element-item {
+            background: rgba(201, 169, 97, 0.05);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .element-item:hover {
+            background: rgba(201, 169, 97, 0.1);
+            border-color: rgba(201, 169, 97, 0.4);
+            transform: translateX(5px);
+        }
+
+        .element-icon {
+            color: #C9A961;
+            font-size: 1.5rem;
+        }
+
+        .element-text {
+            color: rgba(232, 232, 232, 0.9);
+            font-size: 1rem;
+        }
+
+        .shadow-insight {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.15) 0%, rgba(0, 0, 0, 0.5) 100%);
+            border: 2px solid rgba(201, 169, 97, 0.3);
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shadow-insight::before {
+            content: '"';
+            position: absolute;
+            top: -20px;
+            left: 10px;
+            font-size: 6rem;
+            color: rgba(201, 169, 97, 0.2);
+            font-family: serif;
+        }
+
+        .insight-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: #C9A961;
+            font-style: italic;
+            text-align: center;
+            letter-spacing: 0.05em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hacker-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .hacker-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .hacker-card:hover {
+            border-color: rgba(201, 169, 97, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hacker-hat-img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+        }
+
+        .hacker-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            color: #C9A961;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .hacker-desc {
+            font-size: 1rem;
+            color: rgba(232, 232, 232, 0.8);
+            line-height: 1.6;
+        }
+
+        .cia-diagram {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 2rem auto;
+        }
+
+        .triangle-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .triangle-line {
+            stroke: #C9A961;
+            stroke-width: 3;
+            fill: none;
+            filter: drop-shadow(0 0 10px rgba(201, 169, 97, 0.6));
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawTriangle 3s ease-out forwards, trianglePulse 3s ease-in-out infinite 3s;
+        }
+
+        @keyframes drawTriangle {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes trianglePulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .triangle-vertex {
+            fill: #C9A961;
+            filter: drop-shadow(0 0 15px rgba(201, 169, 97, 0.8));
+        }
+
+        .cia-label {
+            position: absolute;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: #C9A961;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .cia-label.top {
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cia-label.left {
+            bottom: -10px;
+            left: 0;
+        }
+
+        .cia-label.right {
+            bottom: -10px;
+            right: 0;
+        }
+
+        .cia-desc {
+            font-size: 0.85rem;
+            color: rgba(232, 232, 232, 0.7);
+            margin-top: 0.3rem;
+        }
+
+        .network-diagram {
+            position: relative;
+            width: 500px;
+            height: 300px;
+            margin: 2rem auto;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+            padding: 2rem;
+        }
+
+        .network-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(201, 169, 97, 0.2);
+            border: 2px solid #C9A961;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #C9A961;
+        }
+
+        .data-packet {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #00FF64;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #00FF64;
+            animation: packetMove 3s linear infinite;
+        }
+
+        @keyframes packetMove {
+            0% {
+                top: 50px;
+                left: 50px;
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            50% {
+                top: 120px;
+                left: 250px;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                top: 50px;
+                left: 450px;
+                opacity: 0;
+            }
+        }
+
+        .lab-button {
+            padding: 1.5rem 3rem;
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.2) 0%, rgba(201, 169, 97, 0.05) 100%);
+            border: 3px solid #C9A961;
+            color: #C9A961;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.3);
+            animation: labButtonGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes labButtonGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(201, 169, 97, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(201, 169, 97, 0.6);
+            }
+        }
+
+        .lab-button:hover {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.3) 0%, rgba(201, 169, 97, 0.1) 100%);
+            transform: scale(1.05);
+        }
+
+        .mark-learned-btn {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            background: rgba(201, 169, 97, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .mark-learned-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 30px rgba(201, 169, 97, 0.4);
+        }
+
+        /* XP Notification */
+        .xp-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 5px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            box-shadow: 0 0 20px rgba(201, 169, 97, 0.3);
+            text-align: center;
+        }
+
+        .xp-notification.show {
+            transform: translateX(0);
+        }
+
+        .xp-text {
+            color: var(--primary);
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            margin-bottom: 0.2rem;
+        }
+
+        .xp-subtext {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1024px) {
+            .theory-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .theory-nav {
+                position: relative;
+            }
+
+            .hacker-types {
+                grid-template-columns: 1fr;
+            }
+
+            .cia-diagram,
+            .network-diagram {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+    
+        /* --- Visual Upgrade: Floating Dust --- */
+        .dust-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0; /* Behind content but in front of BG */
+            overflow: hidden;
+        }
+        .dust-particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(201, 169, 97, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) translateX(0) scale(0.5); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(20px) scale(1.2); opacity: 0; }
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- Background Layers -->
+    <div class="background-container"></div>
+    <div class="mist-layer"></div>
+    <div class="kanji-background" id="kanjiBackground"></div>
+    <div class="vignette"></div>
+
+    <!-- Main Container -->
+
+    <!-- XP Notification -->
+    <div class="xp-notification" id="xpNotification">
+        <div class="xp-text">+5 XP</div>
+        <div class="xp-subtext">Wisdom acknowledged.</div>
+    </div>
+
+    <div class="theory-container">
+        <!-- Header -->
+        <header class="theory-header">
+            <div class="header-content">
+                <h1 class="module-title">FOUNDATION OF SHADOW</h1>
+                <p class="module-subtitle">Module 1 – Core Knowledge Protocol</p>
+                <p class="module-quote">"Knowledge is the first blade of a warrior."</p>
+                <a href="cyber_training_dashboard.html?module=1" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="theory-layout">
+            <!-- Left Navigation -->
+            <nav class="theory-nav">
+                <div class="nav-title">Doctrine Selector</div>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="section1">
+                        <span class="nav-item-number">1️⃣</span>
+                        <span class="nav-item-text">Introduction to Cyber Security</span>
+                    </li>
+                    <li class="nav-item" data-section="section2">
+                        <span class="nav-item-number">2️⃣</span>
+                        <span class="nav-item-text">Types of Hackers</span>
+                    </li>
+                    <li class="nav-item" data-section="section3">
+                        <span class="nav-item-number">3️⃣</span>
+                        <span class="nav-item-text">CIA Triad</span>
+                    </li>
+                    <li class="nav-item" data-section="section4">
+                        <span class="nav-item-number">4️⃣</span>
+                        <span class="nav-item-text">Networking Basics</span>
+                    </li>
+                    <li class="nav-item" data-section="section5">
+                        <span class="nav-item-number">5️⃣</span>
+                        <span class="nav-item-text">Recon Simulation Overview</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="theory-content">
+
+                <!-- Section 1: Introduction to Cyber Security -->
+                <section class="theory-section visible" id="section1">
+                    <h2 class="section-title">Introduction to Cyber Security</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Concept</h3>
+                        <p class="concept-text">
+                            Cyber Security is the art of protecting digital systems, networks, and data from
+                            unauthorized access and invisible threats.
+                        </p>
+                    </div>
+
+                    <div class="shadow-example">
+                        <div class="example-title">Shadow Example</div>
+                        <p class="example-text">
+                            Just as a samurai protects their village from invaders, Cyber Security shields your system from invisible threats.
+                        </p>
+                    </div>
+
+                    <div class="core-elements">
+                        <h3 class="concept-title">Core Elements</h3>
+                        <ul class="elements-list">
+                            <li class="element-item">
+                                <i class="fas fa-shield-alt element-icon"></i>
+                                <span class="element-text">Protection of data</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-lock element-icon"></i>
+                                <span class="element-text">Prevention of unauthorized access</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-search element-icon"></i>
+                                <span class="element-text">Detection of threats</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-sync-alt element-icon"></i>
+                                <span class="element-text">Response and recovery</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">A careless network invites silent destruction.</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="1">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 2: Types of Hackers -->
+                <section class="theory-section" id="section2">
+                    <h2 class="section-title">Types of Hackers</h2>
+
+                    <div class="hacker-types">
+                        <div class="hacker-card">
+                            <img src="images/white_hat.png" alt="White Hat" class="hacker-hat-img">
+                            <h3 class="hacker-name">White Hat</h3>
+                            <p class="hacker-desc">Ethical protectors who secure systems.</p>
+                        </div>
+                        <div class="hacker-card">
+                            <img src="images/black_hat.png" alt="Black Hat" class="hacker-hat-img">
+                            <h3 class="hacker-name">Black Hat</h3>
+                            <p class="hacker-desc">Attackers with malicious intent.</p>
+                        </div>
+                        <div class="hacker-card">
+                            <img src="images/grey_hat.png" alt="Grey Hat" class="hacker-hat-img">
+                            <h3 class="hacker-name">Grey Hat</h3>
+                            <p class="hacker-desc">Between good and evil.</p>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">Not all warriors fight for honor.</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="2">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 3: CIA Triad -->
+                <section class="theory-section" id="section3">
+                    <h2 class="section-title">CIA Triad</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Three Pillars of Cyber Discipline</h3>
+                        <p class="concept-text">
+                            <strong>Confidentiality</strong> – Secrets revealed only to the authorized.<br>                            <strong>Integrity</strong> – The blade remains unbent; data remains pure.<br>                            <strong>Availability</strong> – The weapon is ready when the warrior calls.
+                        </p>
+                    </div>
+
+                    <div class="cia-diagram">
+                        <svg class="triangle-svg" viewBox="0 0 400 400">
+                            <polygon class="triangle-line" points="200,50 50,350 350,350" />
+                            <circle class="triangle-vertex" cx="200" cy="50" r="8" />
+                            <circle class="triangle-vertex" cx="50" cy="350" r="8" />
+                            <circle class="triangle-vertex" cx="350" cy="350" r="8" />
+                        </svg>
+                        <div class="cia-label top">
+                            <div>Confidentiality</div>
+                            <div class="cia-desc">Authorized Access Only</div>
+                        </div>
+                        <div class="cia-label left">
+                            <div>Integrity</div>
+                            <div class="cia-desc">Data Purity</div>
+                        </div>
+                        <div class="cia-label right">
+                            <div>Availability</div>
+                            <div class="cia-desc">Always Accessible</div>
+                        </div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">Break one pillar, the fortress collapses.</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="3">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 4: Networking Basics -->
+                <section class="theory-section" id="section4">
+                    <h2 class="section-title">Networking Basics</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Concept</h3>
+                        <p class="concept-text">
+                            A network is a connection of devices that share data.
+                        </p>
+                    </div>
+
+                    <div class="core-elements">
+                        <h3 class="concept-title">Key Components</h3>
+                        <ul class="elements-list">
+                            <li class="element-item">
+                                <i class="fas fa-network-wired element-icon"></i>
+                                <span class="element-text">IP Address</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-sitemap element-icon"></i>
+                                <span class="element-text">LAN / WAN</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-network-wired element-icon"></i>
+                                <span class="element-text">Router</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-server element-icon"></i>
+                                <span class="element-text">Server</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-desktop element-icon"></i>
+                                <span class="element-text">Client</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="network-diagram">
+                        <div class="network-node" style="top: 20px; left: 20px;">
+                            <i class="fas fa-desktop"></i>
+                        </div>
+                        <div class="network-node" style="top: 90px; left: 220px;">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                        <div class="network-node" style="top: 20px; left: 420px;">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="data-packet"></div>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">Every connection is a possible entry point.</p>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="4">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+                <!-- Section 5: Recon Simulation Overview -->
+                <section class="theory-section" id="section5">
+                    <h2 class="section-title">Recon Simulation Overview</h2>
+
+                    <div class="concept-box">
+                        <h3 class="concept-title">Introduction to Lab Preparation</h3>
+                        <p class="concept-text">
+                            Reconnaissance is the phase where a hacker gathers information about a target before attack.
+                        </p>
+                    </div>
+
+                    <div class="core-elements">
+                        <h3 class="concept-title">Recon Types</h3>
+                        <ul class="elements-list">
+                            <li class="element-item">
+                                <i class="fas fa-eye element-icon"></i>
+                                <span class="element-text">Passive Recon</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-crosshairs element-icon"></i>
+                                <span class="element-text">Active Recon</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-fingerprint element-icon"></i>
+                                <span class="element-text">Footprinting</span>
+                            </li>
+                            <li class="element-item">
+                                <i class="fas fa-radar element-icon"></i>
+                                <span class="element-text">Scanning</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="shadow-insight">
+                        <p class="insight-text">Information is the deadliest weapon.</p>
+                    </div>
+
+                    <div style="text-align: center; margin: 3rem 0;">
+                        <button class="lab-button">
+                            <i class="fas fa-flask"></i> Proceed to Lab Training
+                        </button>
+                    </div>
+
+                    <button class="mark-learned-btn" data-section="5">
+                        <i class="fas fa-check-circle"></i> Mark as Learned
+                    </button>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Kanji Background
+        function initKanjiBackground() {
+            const container = document.getElementById('kanjiBackground');
+            const kanjiSymbols = ['侍', '武', '道', '心', '技', '体'];
+            const positions = [
+                { top: '10%', left: '15%' },
+                { top: '20%', right: '20%' },
+                { top: '50%', left: '10%' },
+                { top: '60%', right: '15%' },
+                { top: '80%', left: '25%' },
+                { top: '70%', right: '30%' }
+            ];
+
+            kanjiSymbols.forEach((symbol, index) => {
+                const kanji = document.createElement('div');
+                kanji.className = 'kanji-symbol';
+                kanji.textContent = symbol;
+                Object.assign(kanji.style, positions[index]);
+                kanji.style.animationDelay = `${index * 2}s`;
+                container.appendChild(kanji);
+            });
+        }
+
+        // Initialize on load
+        initKanjiBackground();
+
+        // Navigation Logic (Simplified Module 2 Style)
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.theory-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const sectionId = item.dataset.section;
+
+                // Update active nav
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                // Show section
+                sections.forEach(sec => sec.classList.remove('visible'));
+                document.getElementById(sectionId).classList.add('visible');
+
+                // Play sound
+                if (window.parent && window.parent.soundManager) {
+                    window.parent.soundManager.playSFX('page_flip');
+                }
+            });
+        });
+
+        // Mark as Learned Logic
+        const learnedBtns = document.querySelectorAll('.mark-learned-btn');
+        let completedSections = JSON.parse(localStorage.getItem('completedSections_module1')) || [];
+
+        learnedBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sectionId = btn.dataset.section;
+
+                if (!completedSections.includes(sectionId)) {
+                    completedSections.push(sectionId);
+                    localStorage.setItem('completedSections_module1', JSON.stringify(completedSections));
+
+                    // Play success sound
+                    if (window.parent && window.parent.soundManager) {
+                        window.parent.soundManager.playSFX('success');
+                    }
+
+                    btn.innerHTML = '<i class="fas fa-check-double"></i> Learned';
+                    btn.style.background = 'var(--primary)';
+                    btn.style.color = '#000';
+                    // Show XP Notification
+                    const xpNotification = document.getElementById('xpNotification');
+                    if (xpNotification) {
+                        xpNotification.classList.add('show');
+                        setTimeout(() => {
+                            xpNotification.classList.remove('show');
+                        }, 3000);
+                    }
+
+                }
+            });
+
+            // Init state
+            if (completedSections.includes(btn.dataset.section)) {
+                btn.innerHTML = '<i class="fas fa-check-double"></i> Learned';
+                btn.style.background = 'var(--primary)';
+                btn.style.color = '#000';
+                // Show XP Notification
+                const xpNotification = document.getElementById('xpNotification');
+                if (xpNotification) {
+                    xpNotification.classList.add('show');
+                    setTimeout(() => {
+                        xpNotification.classList.remove('show');
+                    }, 3000);
+                }
+
+            }
+        });
+
+        // Init Audio
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.parent && window.parent.soundManager) {
+                window.parent.soundManager.playAmbientBGM('music/wind-flow.mp3', true, 0.7);
+            }
+        });
+
+        // Save current module to localStorage when page loads
+        localStorage.setItem('lastSelectedModule', '1');
+    </script>
+
+    <script>
+        // Floating Dust Effect
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.createElement('div');
+            container.className = 'dust-container';
+            document.body.appendChild(container);
+
+            for(let i=0; i<40; i++) {
+                const p = document.createElement('div');
+                p.className = 'dust-particle';
+                const size = Math.random() * 4 + 2 + 'px';
+                p.style.width = size;
+                p.style.height = size;
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                p.style.animationDelay = '-' + (Math.random() * 20) + 's';
+                container.appendChild(p);
+            }
+        });
+    </script>
+
+</body>
+
+</html>
